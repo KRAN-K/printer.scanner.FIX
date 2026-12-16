@@ -44,7 +44,7 @@
                     <TextBlock Text="These actions inspect Windows and help you resolve common printing problems." Foreground="#AEB5C0" TextWrapping="Wrap" Margin="0,0,0,18"/>
                     <Button Content="Open Windows printer settings" Height="42" Margin="0,0,0,10" Click="OpenPrinterSettings_Click"/>
                     <Button Content="Open Windows scanner settings" Height="42" Margin="0,0,0,10" Click="OpenScannerSettings_Click"/>
-                    <Button Content="Check print spooler" Height="42" Margin="0,0,0,10" Click="CheckSpooler_Click"/>
+                    <Button Content="Diagnose selected printer" Height="42" Margin="0,0,0,10" Click="DiagnosePrinter_Click"/>\n                    <Button Content="Check print spooler" Height="42" Margin="0,0,0,10" Click="CheckSpooler_Click"/>
                     <Button Content="Restart print spooler" Height="42" Margin="0,0,0,10" Click="RestartSpooler_Click"/>
                     <Button Content="Clear selected printer queue" Height="42" Margin="0,0,0,10" Click="ClearQueue_Click"/>
                     <Button Content="Open Brother HL-L3210CW support" Height="42" Margin="0,0,0,10" Click="BrotherButton_Click"/>
