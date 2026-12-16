@@ -54,20 +54,38 @@ public partial class MainWindow : Window
 
     private void RefreshScanners(string printerSummary)
     {
-        try
+        var providers = new IScannerProvider[]
         {
-            var scanners = ScannerDiscoveryService.Discover();
-            ScannersList.ItemsSource = scanners;
-            var scannerSummary = scanners.Count == 0
-                ? "No likely scanner devices found in Windows Plug and Play inventory."
-                : $"Found {scanners.Count} possible scanner/imaging device(s).";
-            StatusText.Text = $"{printerSummary} {scannerSummary} Discovery is preliminary; scanner functionality has not yet been tested.";
-        }
-        catch (Exception ex)
+            new WindowsScannerProvider(),
+            new ScanSnapProvider()
+        };
+        var scanners = new List<ScannerDevice>();
+        var errors = new List<string>();
+
+        foreach (var provider in providers)
         {
-            ScannersList.ItemsSource = Array.Empty<ScannerDevice>();
-            StatusText.Text = $"{printerSummary} Scanner discovery failed: {ex.Message}";
+            try
+            {
+                scanners.AddRange(provider.Discover());
+            }
+            catch (Exception ex)
+            {
+                errors.Add($"{provider.Name}: {ex.Message}");
+            }
         }
+
+        ScannersList.ItemsSource = scanners
+            .GroupBy(device => string.IsNullOrWhiteSpace(device.DeviceId) ? device.Name : device.DeviceId,
+                StringComparer.OrdinalIgnoreCase)
+            .Select(group => group.First())
+            .OrderBy(device => device.Name, StringComparer.OrdinalIgnoreCase)
+            .ToList();
+
+        var scannerSummary = scanners.Count == 0
+            ? "No likely scanner devices found in Windows Plug and Play inventory."
+            : $"Found {scanners.Count} possible scanner/imaging device(s), including separate ScanSnap detection.";
+        var errorSummary = errors.Count == 0 ? string.Empty : $" Scanner discovery warnings: {string.Join(" | ", errors)}";
+        StatusText.Text = $"{printerSummary} {scannerSummary} Discovery is preliminary; scan readiness and ScanSnap Home integration are not yet verified.{errorSummary}";
     }
 
     private void DiagnosePrinter_Click(object sender, RoutedEventArgs e)
