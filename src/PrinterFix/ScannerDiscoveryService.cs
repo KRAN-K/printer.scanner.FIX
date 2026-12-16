@@ -66,7 +66,7 @@ public static class ScannerDiscoveryService
 
     private static bool IsScanSnap(ScannerDevice device) =>
         ContainsAny(device.Name, "ScanSnap") ||
-        (ContainsAny(device.Manufacturer, "PFU") && ContainsAny(device.Name, "scanner"));;
+        (ContainsAny(device.Manufacturer, "PFU") && ContainsAny(device.Name, "scanner"));
 
     private static string Read(ManagementBaseObject item, string property) =>
         Convert.ToString(item.GetPropertyValue(property))?.Trim() ?? string.Empty;
