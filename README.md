@@ -35,4 +35,4 @@ dotnet build src/PrinterFix/PrinterFix.csproj
 ```
 
 ## Status
-The initial Windows desktop app can enumerate printer queues, diagnose common queue faults, inspect/restart Print Spooler, and request cancellation of selected printer jobs. Scanner UI is currently a Windows settings shortcut only; actual scanner detection, ScanSnap integration, and scan workflows are planned work and are not implemented yet.
+The Windows desktop app can enumerate printer queues, diagnose common queue faults, inspect/restart Print Spooler, and request cancellation of selected printer jobs. It now also performs preliminary, read-only Windows Plug and Play discovery for likely scanner/imaging devices and displays them separately. This is inventory only: it does not yet prove scan readiness, communicate with ScanSnap Home, run a test scan, or manage scanner profiles.
