@@ -81,6 +81,7 @@
                     <Button Content="Restart print spooler" Height="42" Margin="0,0,0,10" Click="RestartSpooler_Click"/>
                     <Button Content="Clear selected printer queue" Height="42" Margin="0,0,0,10" Click="ClearQueue_Click"/>
                     <Button Content="Diagnose Wi-Fi connection" Height="38" Margin="0,0,0,8" Click="DiagnoseWifi_Click"/>
+                    <Button Content="Test Brother printer IP" Height="38" Margin="0,0,0,8" Click="TestBrotherIp_Click"/>
                     <Button Content="Open Windows Wi-Fi settings" Height="38" Margin="0,0,0,8" Click="OpenWifiSettings_Click"/>
                     <Button Content="Android phone setup help" Height="38" Margin="0,0,0,8" Click="AndroidSetup_Click"/>
                     <Button Content="Brother iPrint&amp;Scan for Android" Height="38" Margin="0,0,0,8" Click="AndroidApp_Click"/>
