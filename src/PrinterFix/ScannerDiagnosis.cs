@@ -22,11 +22,29 @@ public partial class MainWindow
             $"Device: {selected.Name}",
             $"Manufacturer: {selected.Manufacturer}",
             $"Windows Plug and Play status: {selected.Status}",
+            $"Windows device class: {(string.IsNullOrWhiteSpace(selected.DeviceClass) ? "Unknown" : selected.DeviceClass)}",
+            $"Windows device problem code: {(selected.ProblemCode?.ToString() ?? "Not reported")}",
             "",
             "What this check confirms:",
             "• Windows has an imaging/device record matching this scanner.",
             "• This inventory check does not prove the scanner can complete a scan."
         };
+
+        report.Add("");
+        report.Add("WINDOWS DEVICE HEALTH");
+        if (selected.ProblemCode is null)
+        {
+            report.Add("Windows did not provide a device configuration problem code.");
+        }
+        else if (selected.ProblemCode == 0)
+        {
+            report.Add("Windows reports no Plug and Play configuration problem for this device.");
+        }
+        else
+        {
+            report.Add($"Windows reports problem code {selected.ProblemCode}: {DescribeDeviceProblem(selected.ProblemCode.Value)}");
+            report.Add("This is a Windows device-manager finding, not a confirmed scanner hardware failure.");
+        }
 
         report.Add("");
         report.Add("INSTALLED DEVICE DRIVER (READ-ONLY)");
@@ -114,4 +132,26 @@ public partial class MainWindow
             "Scanner diagnosis", MessageBoxButton.OK, MessageBoxImage.Information);
         StatusText.Text = $"Read-only scanner checks completed for '{selected.Name}'. No device settings were changed.";
     }
+
+    private static string DescribeDeviceProblem(int code) => code switch
+    {
+        1 => "The device is not configured correctly.",
+        10 => "The device could not start.",
+        12 => "The device cannot find enough free resources.",
+        14 => "The device needs a restart.",
+        18 => "Windows recommends reinstalling the device drivers.",
+        19 => "Windows reports a configuration or registry problem.",
+        22 => "The device is disabled.",
+        24 => "The device is not present, is not working correctly, or does not have all its drivers installed.",
+        28 => "Windows reports that drivers are not installed.",
+        31 => "Windows could not load the required drivers.",
+        32 => "A required driver service is disabled.",
+        37 => "Windows could not initialize the device driver.",
+        39 => "Windows could not load the device driver.",
+        40 => "Windows could not access the device because service information is missing or invalid.",
+        41 => "Windows loaded a driver but could not find the device.",
+        43 => "Windows stopped the device because it reported a problem.",
+        45 => "Windows considers the device disconnected.",
+         _ => "Windows reports an unrecognized device problem code."
+    };
 }
