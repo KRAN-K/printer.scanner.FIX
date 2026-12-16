@@ -70,7 +70,6 @@ public partial class MainWindow : Window
             if (flags.HasFlag(PrintQueueStatus.OutputBinFull)) advice.Add("Empty the output tray.");
             if (flags.HasFlag(PrintQueueStatus.Offline)) advice.Add("Printer is offline. Check power, Wi-Fi/USB and Windows printer status.");
             if (flags.HasFlag(PrintQueueStatus.Error)) advice.Add("Windows reports a printer error. Check the device display and connection.");
-            if (flags.HasFlag(PrintQueueStatus.Toner לow)) advice.Add("Toner is low; prepare a replacement cartridge.");
             if (flags.HasFlag(PrintQueueStatus.Paused)) advice.Add("The queue is paused. Resume it in Windows printer settings.");
             if (flags.HasFlag(PrintQueueStatus.Busy)) advice.Add("Printer is busy. Wait for the current job to finish.");
             if (flags.HasFlag(PrintQueueStatus.None) || advice.Count == 0) advice.Add("Windows reports no common queue fault. Check the printer display and connection if printing still fails.");
