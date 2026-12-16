@@ -54,4 +54,4 @@ The exact ScanSnap integration mechanism is intentionally not hard-coded yet. Sc
 
 ## Current implementation status
 
-Not implemented yet: scanner discovery, ScanSnap-specific integration, scanner health checks, scan execution, and scan-profile management. The existing scanner button only opens Windows printer/scanner settings. This roadmap records the intended product direction; it is not a claim that these features are already available.
+Implemented first increment: preliminary, read-only scanner/imaging-device inventory using the Windows Plug and Play WMI class Win32_PnPEntity. The dashboard lists likely devices separately from printer queues and labels the result as preliminary. This is not a confirmed WIA/TWAIN scanner capability test and can include non-scanner imaging hardware on some systems. Not implemented yet: definitive scanner capability checks, ScanSnap-specific integration, ScanSnap Home/service diagnostics, scan execution, and scan-profile management. The Windows scanner settings shortcut remains available. This roadmap records the intended product direction; it is not a claim that these later features are already available.
