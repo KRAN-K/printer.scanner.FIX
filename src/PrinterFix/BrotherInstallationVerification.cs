@@ -10,6 +10,7 @@ public partial class MainWindow
         const string model = "HL-L3210CW";
         var matches = new List<string>();
         var inventory = new List<PrinterItem>();
+        var matchedQueueNames = new List<string>();
 
         try
         {
@@ -49,7 +50,7 @@ public partial class MainWindow
 
                     if (!modelEvidence) continue;
 
-                    PrintersList.SelectedItem = item;
+                    matchedQueueNames.Add(queue.Name);
                     matches.Add(
                         $"Queue: {queue.Name}\n" +
                         $"Windows queue status: {queue.QueueStatus}\n" +
@@ -66,7 +67,10 @@ public partial class MainWindow
                 }
             }
 
-            PrintersList.ItemsSource = inventory.OrderBy(p => p.Name).ToList();
+            var displayedInventory = inventory.OrderBy(p => p.Name).ToList();
+            PrintersList.ItemsSource = displayedInventory;
+            var firstMatch = displayedInventory.FirstOrDefault(item => matchedQueueNames.Contains(item.Name, StringComparer.OrdinalIgnoreCase));
+            if (firstMatch is not null) PrintersList.SelectedItem = firstMatch;
 
             if (matches.Count == 0)
             {
