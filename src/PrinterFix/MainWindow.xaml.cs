@@ -8,6 +8,8 @@ namespace PrinterFix;
 public partial class MainWindow : Window
 {
     private const string BrotherSupportUrl = "https://support.brother.com/g/b/downloadlist.aspx?c=us&lang=en&os=135&prod=hll3210cw_us_eu_as";
+    private const string BrotherAndroidGuideUrl = "https://support.brother.com/g/b/faqend.aspx?c=us&faqid=faq00100427_007&lang=en&pfs=1&prod=hll3210cw_us_eu_as";
+    private const string BrotherAndroidAppUrl = "https://play.google.com/store/apps/details?id=com.brother.mfc.brprint";
 
     public MainWindow()
     {
@@ -124,6 +126,86 @@ public partial class MainWindow : Window
         }
         catch (Exception ex) { StatusText.Text = $"Could not diagnose printer: {ex.Message}"; }
     }
+
+
+    private void DiagnoseWifi_Click(object sender, RoutedEventArgs e)
+    {
+        var report = new List<string>
+        {
+            "WI-FI INTERFACE",
+            RunDiagnosticCommand("netsh.exe", "wlan show interfaces"),
+            "",
+            "IP CONFIGURATION",
+            RunDiagnosticCommand("ipconfig.exe", "")
+        };
+
+        var text = string.Join(Environment.NewLine, report);
+        MessageBox.Show(
+            text + Environment.NewLine + Environment.NewLine +
+            "What to check next:" + Environment.NewLine +
+            "• Confirm Wi-Fi is connected (not just enabled)." + Environment.NewLine +
+            "• Connect the PC and Brother printer to the same home network." + Environment.NewLine +
+            "• Avoid guest Wi-Fi; it may block devices from seeing each other." + Environment.NewLine +
+            "• If the printer is offline, check its wireless status and IP address on the printer's network report." + Environment.NewLine +
+            "• Restarting the router or changing network settings is not done automatically by PrinterFix.",
+            "Wi-Fi connection diagnosis", MessageBoxButton.OK, MessageBoxImage.Information);
+        StatusText.Text = "Wi-Fi report generated locally. No network settings were changed.";
+    }
+
+    private static string RunDiagnosticCommand(string fileName, string arguments)
+    {
+        try
+        {
+            using var process = new Process
+            {
+                StartInfo = new ProcessStartInfo(fileName, arguments)
+                {
+                    UseShellExecute = false,
+                    RedirectStandardOutput = true,
+                    RedirectStandardError = true,
+                    CreateNoWindow = true
+                }
+            };
+            process.Start();
+            var outputTask = process.StandardOutput.ReadToEndAsync();
+            var errorTask = process.StandardError.ReadToEndAsync();
+            if (!process.WaitForExit(8000))
+            {
+                process.Kill(entireProcessTree: true);
+                return "Command timed out.";
+            }
+
+            var output = outputTask.GetAwaiter().GetResult();
+            var error = errorTask.GetAwaiter().GetResult();
+            var combined = string.IsNullOrWhiteSpace(output) ? error : output;
+            return string.IsNullOrWhiteSpace(combined) ? "(No output)" : combined.Trim();
+        }
+        catch (Exception ex)
+        {
+            return $"Could not run diagnostic: {ex.Message}";
+        }
+    }
+
+    private void OpenWifiSettings_Click(object sender, RoutedEventArgs e) =>
+        StartProcess("explorer.exe", "ms-settings:network-wifi");
+
+    private void AndroidSetup_Click(object sender, RoutedEventArgs e)
+    {
+        MessageBox.Show(
+            "Brother HL-L3210CW — Android printing" + Environment.NewLine + Environment.NewLine +
+            "1. Make sure the printer is connected to your home Wi-Fi network." + Environment.NewLine +
+            "2. Connect your Android phone to that same network (not guest Wi-Fi)." + Environment.NewLine +
+            "3. Install Brother iPrint&Scan from Google Play, or use Android's print service if available." + Environment.NewLine +
+            "4. Open the app and add/search for the HL-L3210CW. If it is not found, check that the phone and printer are on the same network and that the router is not isolating wireless devices." + Environment.NewLine +
+            "5. The HL-L3210CW is a printer-only model; it cannot scan." + Environment.NewLine + Environment.NewLine +
+            "For Wi-Fi Direct or initial wireless setup, follow Brother's model-specific instructions. PrinterFix does not change the phone's Wi-Fi settings.",
+            "Android setup help", MessageBoxButton.OK, MessageBoxImage.Information);
+        OpenUrl(BrotherAndroidGuideUrl);
+        StatusText.Text = "Opened Brother's official Android and wireless setup guide.";
+    }
+
+    private void AndroidApp_Click(object sender, RoutedEventArgs e) =>
+        OpenUrl(BrotherAndroidAppUrl);
 
     private void BrotherButton_Click(object sender, RoutedEventArgs e) => OpenUrl(BrotherSupportUrl);
 
