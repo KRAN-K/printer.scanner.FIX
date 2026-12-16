@@ -203,6 +203,56 @@ public partial class MainWindow : Window
     private void OpenWifiSettings_Click(object sender, RoutedEventArgs e) =>
         StartProcess("explorer.exe", "ms-settings:network-wifi");
 
+    private async void TestBrotherIp_Click(object sender, RoutedEventArgs e)
+    {
+        var prompt = new Window
+        {
+            Title = "Test Brother printer IP",
+            Width = 430,
+            Height = 190,
+            WindowStartupLocation = WindowStartupLocation.CenterOwner,
+            Owner = this,
+            ResizeMode = ResizeMode.NoResize,
+            Background = (System.Windows.Media.Brush)new System.Windows.Media.BrushConverter().ConvertFromString("#252A32")!
+        };
+        var panel = new System.Windows.Controls.StackPanel { Margin = new Thickness(18) };
+        panel.Children.Add(new System.Windows.Controls.TextBlock
+        {
+            Text = "Enter the IPv4 address shown on the Brother HL-L3210CW network report.",
+            TextWrapping = TextWrapping.Wrap,
+            Foreground = System.Windows.Media.Brushes.White,
+            Margin = new Thickness(0, 0, 0, 10)
+        });
+        var addressBox = new System.Windows.Controls.TextBox
+        {
+            Text = "",
+            Height = 30,
+            Padding = new Thickness(6),
+            ToolTip = "Example: 192.168.1.45"
+        };
+        panel.Children.Add(addressBox);
+        var buttons = new System.Windows.Controls.StackPanel
+        {
+            Orientation = System.Windows.Controls.Orientation.Horizontal,
+            HorizontalAlignment = HorizontalAlignment.Right,
+            Margin = new Thickness(0, 14, 0, 0)
+        };
+        var testButton = new System.Windows.Controls.Button { Content = "Test address", Width = 105, Height = 32, IsDefault = true, Margin = new Thickness(0, 0, 8, 0) };
+        var cancelButton = new System.Windows.Controls.Button { Content = "Cancel", Width = 80, Height = 32, IsCancel = true };
+        testButton.Click += (_, _) => prompt.DialogResult = true;
+        buttons.Children.Add(testButton);
+        buttons.Children.Add(cancelButton);
+        panel.Children.Add(buttons);
+        prompt.Content = panel;
+
+        if (prompt.ShowDialog() != true) return;
+        var address = addressBox.Text.Trim();
+        StatusText.Text = $"Testing network reachability to {address}...";
+        var result = await BrotherNetworkDiagnostics.TestPrinterAddressAsync(address);
+        MessageBox.Show(result, "Brother printer network test", MessageBoxButton.OK, MessageBoxImage.Information);
+        StatusText.Text = "Brother printer IP test completed. No printer, router, or firewall settings were changed.";
+    }
+
     private void AndroidSetup_Click(object sender, RoutedEventArgs e)
     {
         MessageBox.Show(
