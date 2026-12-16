@@ -70,24 +70,26 @@
                 </Border>
             </Grid>
             <Border Grid.Column="2" Background="{StaticResource PanelBrush}" CornerRadius="10" Padding="18">
-                <StackPanel>
-                    <TextBlock Text="Quick repairs" FontSize="19" FontWeight="SemiBold" Margin="0,0,0,14"/>
-                    <TextBlock Text="These actions inspect Windows and help you resolve common device problems." Foreground="#AEB5C0" TextWrapping="Wrap" Margin="0,0,0,18"/>
-                    <Button Content="Open Windows printer settings" Height="42" Margin="0,0,0,10" Click="OpenPrinterSettings_Click"/>
-                    <Button Content="Open Windows scanner settings" Height="42" Margin="0,0,0,10" Click="OpenScannerSettings_Click"/>
-                    <Button Content="Diagnose selected scanner" Height="42" Margin="0,0,0,10" Click="DiagnoseScanner_Click"/>
-                    <Button Content="Diagnose selected printer" Height="42" Margin="0,0,0,10" Click="DiagnosePrinter_Click"/>
-                    <Button Content="Check print spooler" Height="42" Margin="0,0,0,10" Click="CheckSpooler_Click"/>
-                    <Button Content="Restart print spooler" Height="42" Margin="0,0,0,10" Click="RestartSpooler_Click"/>
-                    <Button Content="Clear selected printer queue" Height="42" Margin="0,0,0,10" Click="ClearQueue_Click"/>
-                    <Button Content="Diagnose Wi-Fi connection" Height="38" Margin="0,0,0,8" Click="DiagnoseWifi_Click"/>
-                    <Button Content="Test Brother printer IP" Height="38" Margin="0,0,0,8" Click="TestBrotherIp_Click"/>
-                    <Button Content="Open Windows Wi-Fi settings" Height="38" Margin="0,0,0,8" Click="OpenWifiSettings_Click"/>
-                    <Button Content="Android phone setup help" Height="38" Margin="0,0,0,8" Click="AndroidSetup_Click"/>
-                    <Button Content="Brother iPrint&amp;Scan for Android" Height="38" Margin="0,0,0,8" Click="AndroidApp_Click"/>
-                    <Button Content="Open Brother HL-L3210CW support" Height="38" Margin="0,0,0,8" Click="BrotherButton_Click"/>
-                    <TextBlock x:Name="StatusText" Text="Ready. Refresh devices to begin." Foreground="#AEB5C0" TextWrapping="Wrap" Margin="0,14,0,0"/>
-                </StackPanel>
+                <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                    <StackPanel>
+                        <TextBlock Text="Quick repairs" FontSize="19" FontWeight="SemiBold" Margin="0,0,0,14"/>
+                        <TextBlock Text="These actions inspect Windows and help you resolve common device problems." Foreground="#AEB5C0" TextWrapping="Wrap" Margin="0,0,0,18"/>
+                        <Button Content="Open Windows printer settings" Height="42" Margin="0,0,0,10" Click="OpenPrinterSettings_Click"/>
+                        <Button Content="Open Windows scanner settings" Height="42" Margin="0,0,0,10" Click="OpenScannerSettings_Click"/>
+                        <Button Content="Diagnose selected scanner" Height="42" Margin="0,0,0,10" Click="DiagnoseScanner_Click"/>
+                        <Button Content="Diagnose selected printer" Height="42" Margin="0,0,0,10" Click="DiagnosePrinter_Click"/>
+                        <Button Content="Check print spooler" Height="42" Margin="0,0,0,10" Click="CheckSpooler_Click"/>
+                        <Button Content="Restart print spooler" Height="42" Margin="0,0,0,10" Click="RestartSpooler_Click"/>
+                        <Button Content="Clear selected printer queue" Height="42" Margin="0,0,0,10" Click="ClearQueue_Click"/>
+                        <Button Content="Diagnose Wi-Fi connection" Height="38" Margin="0,0,0,8" Click="DiagnoseWifi_Click"/>
+                        <Button Content="Test Brother printer IP" Height="38" Margin="0,0,0,8" Click="TestBrotherIp_Click"/>
+                        <Button Content="Open Windows Wi-Fi settings" Height="38" Margin="0,0,0,8" Click="OpenWifiSettings_Click"/>
+                        <Button Content="Android phone setup help" Height="38" Margin="0,0,0,8" Click="AndroidSetup_Click"/>
+                        <Button Content="Brother iPrint&amp;Scan for Android" Height="38" Margin="0,0,0,8" Click="AndroidApp_Click"/>
+                        <Button Content="Open Brother HL-L3210CW support" Height="38" Margin="0,0,0,8" Click="BrotherButton_Click"/>
+                        <TextBlock x:Name="StatusText" Text="Ready. Refresh devices to begin." Foreground="#AEB5C0" TextWrapping="Wrap" Margin="0,14,0,0"/>
+                    </StackPanel>
+                </ScrollViewer>
             </Border>
         </Grid>
         <TextBlock Grid.Row="3" Text="PrinterFix · Early development build" Foreground="#737D8A" Margin="2,16,0,0"/>
