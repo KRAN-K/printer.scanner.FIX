@@ -79,6 +79,7 @@
                         <Button Content="Diagnose selected scanner" Height="42" Margin="0,0,0,10" Click="DiagnoseScanner_Click"/>
                         <Button Content="Diagnose selected printer" Height="42" Margin="0,0,0,10" Click="DiagnosePrinter_Click"/>
                         <Button Content="Brother HL-L3210CW installation guide" Height="42" Margin="0,0,0,10" Click="BrotherInstallGuide_Click"/>
+                        <Button Content="Verify Brother installation" Height="42" Margin="0,0,0,10" Click="VerifyBrotherInstallation_Click"/>
                         <Button Content="Check print spooler" Height="42" Margin="0,0,0,10" Click="CheckSpooler_Click"/>
                         <Button Content="Restart print spooler" Height="42" Margin="0,0,0,10" Click="RestartSpooler_Click"/>
                         <Button Content="Clear selected printer queue" Height="42" Margin="0,0,0,10" Click="ClearQueue_Click"/>
