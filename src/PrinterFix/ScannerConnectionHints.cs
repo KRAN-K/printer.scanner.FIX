@@ -13,7 +13,7 @@ public static class ScannerConnectionHints
         var isUsb = id.StartsWith("USB\\", StringComparison.OrdinalIgnoreCase);
         var isNetwork = id.StartsWith("WSD\\", StringComparison.OrdinalIgnoreCase)
             || id.Contains("WSD", StringComparison.OrdinalIgnoreCase)
-            || id.Contains("IP_")
+            || id.Contains("IP_", StringComparison.OrdinalIgnoreCase)
             || device.Name.Contains("network", StringComparison.OrdinalIgnoreCase)
             || device.Name.Contains("WSD", StringComparison.OrdinalIgnoreCase);
 
