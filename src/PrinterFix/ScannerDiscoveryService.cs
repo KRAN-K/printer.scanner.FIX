@@ -6,9 +6,25 @@ public sealed record ScannerDevice(string Name, string Manufacturer, string Stat
 
 public static class ScannerDiscoveryService
 {
-    // Windows Plug and Play inventory is read-only. This is a discovery hint, not
-    // proof that a device can scan; WIA/TWAIN and ScanSnap-specific checks follow later.
-    public static IReadOnlyList<ScannerDevice> Discover()
+    // Windows Plug and Play inventory is read-only. It is a discovery hint, not
+    // proof that a device can scan; vendor integrations and capability checks follow later.
+    public static IReadOnlyList<ScannerDevice> DiscoverWindowsScanners() =>
+        DiscoverDevices().Where(device => !IsScanSnap(device)).ToList();
+
+    // ScanSnap is deliberately kept on its own provider path. It does not expose
+    // generic TWAIN/ISIS drivers; this only detects its PnP identity for now.
+    public static IReadOnlyList<ScannerDevice> DiscoverScanSnapDevices() =>
+        DiscoverDevices()
+            .Where(IsScanSnap)
+            .Select(device => device with
+            {
+                Status = device.Status == "Present"
+                    ? "Detected — ScanSnap Home integration pending"
+                    : device.Status
+            })
+            .ToList();
+
+    private static IReadOnlyList<ScannerDevice> DiscoverDevices()
     {
         var devices = new List<ScannerDevice>();
         using var searcher = new ManagementObjectSearcher(
@@ -24,7 +40,6 @@ public static class ScannerDiscoveryService
                 if (string.IsNullOrWhiteSpace(name))
                     continue;
 
-                // Avoid reporting webcams as document scanners.
                 if (ContainsAny(name, "webcam", "web camera", "integrated camera", "usb camera"))
                     continue;
 
@@ -37,11 +52,7 @@ public static class ScannerDiscoveryService
                     ? "Present"
                     : string.IsNullOrWhiteSpace(rawStatus) ? "Status unknown" : rawStatus;
 
-                devices.Add(new ScannerDevice(
-                    name,
-                    manufacturer,
-                    status,
-                    Read(item, "PNPDeviceID")));
+                devices.Add(new ScannerDevice(name, manufacturer, status, Read(item, "PNPDeviceID")));
             }
         }
 
@@ -52,6 +63,9 @@ public static class ScannerDiscoveryService
             .OrderBy(d => d.Name, StringComparer.OrdinalIgnoreCase)
             .ToList();
     }
+
+    private static bool IsScanSnap(ScannerDevice device) =>
+        ContainsAny(device.Name, "ScanSnap") || ContainsAny(device.Manufacturer, "PFU", "Fujitsu", "Ricoh");
 
     private static string Read(ManagementBaseObject item, string property) =>
         Convert.ToString(item.GetPropertyValue(property))?.Trim() ?? string.Empty;
