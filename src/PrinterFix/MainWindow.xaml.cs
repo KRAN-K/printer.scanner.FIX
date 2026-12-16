@@ -86,8 +86,21 @@ public partial class MainWindow : Window
         var scannerSummary = scanners.Count == 0
             ? "No likely scanner devices found in Windows Plug and Play inventory."
             : $"Found {scanners.Count} possible scanner/imaging device(s), including separate ScanSnap detection.";
+        string scanSnapHomeSummary;
+        try
+        {
+            var installations = ScannerSoftwareDiscovery.FindScanSnapHome();
+            scanSnapHomeSummary = installations.Count == 0
+                ? " ScanSnap Home: no uninstall registration found (not conclusive)."
+                : " ScanSnap Home: " + string.Join(", ", installations.Select(item => $"{item.Name} {item.Version}")) + ".";
+        }
+        catch (Exception ex)
+        {
+            scanSnapHomeSummary = $" ScanSnap Home software check unavailable: {ex.Message}";
+        }
+
         var errorSummary = errors.Count == 0 ? string.Empty : $" Scanner discovery warnings: {string.Join(" | ", errors)}";
-        StatusText.Text = $"{printerSummary} {scannerSummary} Discovery is preliminary; scan readiness and ScanSnap Home integration are not yet verified.{errorSummary}";
+        StatusText.Text = $"{printerSummary} {scannerSummary}{scanSnapHomeSummary} Discovery is preliminary; scan readiness and ScanSnap Home integration are not yet verified.{errorSummary}";
     }
 
     private void DiagnosePrinter_Click(object sender, RoutedEventArgs e)
