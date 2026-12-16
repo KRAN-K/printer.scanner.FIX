@@ -55,3 +55,17 @@ Integration research confirmed an important vendor constraint: ScanSnap does not
 ## Current implementation status
 
 Implemented: `IScannerProvider`, `WindowsScannerProvider`, and a separate `ScanSnapProvider`. Both currently use read-only Windows Plug and Play WMI inventory, with ScanSnap names routed through the dedicated provider and labeled as awaiting ScanSnap Home integration. A read-only registry check also reports ScanSnap Home uninstall registration and version when present; absence of a registry entry is explicitly inconclusive. This is still preliminary identity discovery, not a confirmed scanner capability or readiness test; generic imaging inventory can include non-scanner hardware. Not implemented yet: official ScanSnap SDK integration, ScanSnap Home/service diagnostics, definitive WIA capability checks for compatible devices, scan execution, and scan-profile management. The Windows scanner settings shortcut remains available.
+
+
+## ScanSnap SDK research update (2026-12-16)
+
+Ricoh/PFU's current public SDK information identifies the ScanSnap SDK as the supported route for PC application integration with ScanSnap Home. The published PC integration matrix specifies ScanSnap Home 3.3.0 or later, Windows, and Microsoft Visual C# development. The currently listed PC models are iX2500, iX2400, iX1600, iX1400, iX1300, iX110, iX100, and SV600. The SDK is offered at no charge, but download requires vendor user registration and an application. The public SDK page does not establish that SDK binaries may be redistributed inside PrinterFix; do not bundle or redistribute them unless the current SDK agreement expressly permits it. Treat the SDK as an optional vendor-provided prerequisite until the agreement and API package have been reviewed.
+
+The current vendor Windows compatibility table also distinguishes current and discontinued models. ScanSnap Home support is listed for current iX2500, iX2400, iX1300, iX100, and SV600 models; the discontinued-model page lists iX1600, iX1500, iX1400, iX500, S1300i, and S1100i. Model support varies by software and OS, so PrinterFix must not infer compatibility from the ScanSnap brand alone. At minimum, future diagnostics should identify exact model and Windows architecture/version before recommending software.
+
+Official references:
+- [Ricoh/PFU ScanSnap SDK overview](https://www.pfu.ricoh.com/scansnap/support/sdk/info-sdk.html)
+- [Ricoh/PFU ScanSnap SDK request page](https://www.pfu-us.ricoh.com/scanners/sdk)
+- [ScanSnap Windows compatibility — current models](https://scansnap-faq.pfu.ricoh.com/hc/en-us/articles/12744043736857-Windows)
+- [ScanSnap Windows compatibility — discontinued models](https://scansnap-faq.pfu.ricoh.com/hc/en-us/articles/20358805131417-Windows-Discontinued-Models)
+- [ScanSnap Home software overview](https://www.pfu.ricoh.com/global/scanners/scansnap/sshome/)
