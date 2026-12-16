@@ -76,16 +76,17 @@ public partial class MainWindow : Window
             }
         }
 
-        ScannersList.ItemsSource = scanners
+        var displayedScanners = scanners
             .GroupBy(device => string.IsNullOrWhiteSpace(device.DeviceId) ? device.Name : device.DeviceId,
                 StringComparer.OrdinalIgnoreCase)
             .Select(group => group.First())
             .OrderBy(device => device.Name, StringComparer.OrdinalIgnoreCase)
             .ToList();
+        ScannersList.ItemsSource = displayedScanners;
 
-        var scannerSummary = scanners.Count == 0
+        var scannerSummary = displayedScanners.Count == 0
             ? "No likely scanner devices found in Windows Plug and Play inventory."
-            : $"Found {scanners.Count} possible scanner/imaging device(s), including separate ScanSnap detection.";
+            : $"Found {displayedScanners.Count} possible scanner/imaging device(s), including separate ScanSnap detection.";
         string scanSnapHomeSummary;
         try
         {
