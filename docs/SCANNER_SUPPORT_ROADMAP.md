@@ -21,7 +21,7 @@ PrinterFix must support both printers and scanners. Scanner troubleshooting is a
 - `ScannerDevice`: normalized model, connection, availability, driver/software state, and provider identity.
 - Scanner diagnostics should report actionable findings without assuming that every scanner exposes the same status information.
 
-The exact ScanSnap integration mechanism is intentionally not hard-coded yet. ScanSnap model generations and software support differ, so implementation must first validate official supported interfaces and coexistence with ScanSnap Home.
+Integration research confirmed an important vendor constraint: ScanSnap does not expose TWAIN or ISIS drivers, and ScanSnap Home is required as its scanner driver. PrinterFix must therefore not try to drive ScanSnap through a generic TWAIN/WIA path. Ricoh/PFU publishes a ScanSnap SDK for PC application integration with ScanSnap Home; its current published PC integration requirements specify ScanSnap Home 3.3.0 or later and a Windows C# development environment for listed supported models. SDK access requires user registration/download application. The next ScanSnap-specific implementation should evaluate that official SDK and its licensing/distribution terms before adding any SDK dependency. Generic Windows imaging discovery remains useful for other scanner brands, but it is not the ScanSnap integration strategy.
 
 ## Feature stages
 
