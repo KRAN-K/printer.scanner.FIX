@@ -35,4 +35,4 @@ dotnet build src/PrinterFix/PrinterFix.csproj
 ```
 
 ## Status
-The Windows desktop app can enumerate printer queues, diagnose common queue faults, inspect/restart Print Spooler, and request cancellation of selected printer jobs. It now also performs preliminary, read-only Windows Plug and Play discovery for likely scanner/imaging devices and displays them separately. This is inventory only: it does not yet prove scan readiness, communicate with ScanSnap Home, run a test scan, or manage scanner profiles.
+The Windows desktop app can enumerate printer queues, diagnose common queue faults, inspect/restart Print Spooler, and request cancellation of selected printer jobs. Scanner discovery now uses separate `WindowsScannerProvider` and `ScanSnapProvider` implementations behind `IScannerProvider`. Both currently perform preliminary, read-only Windows Plug and Play inventory; the ScanSnap path labels detected devices as awaiting ScanSnap Home integration. This does not yet prove scan readiness, communicate with ScanSnap Home, run a test scan, or manage scanner profiles.
