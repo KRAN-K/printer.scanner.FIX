@@ -30,6 +30,8 @@ public partial class MainWindow
             "• This inventory check does not prove the scanner can complete a scan."
         };
 
+        report.AddRange(ScannerConnectionHints.BuildReport(selected));
+
         report.Add("");
         report.Add("WINDOWS DEVICE HEALTH");
         if (selected.ProblemCode is null)
