@@ -28,7 +28,7 @@ public static class ScannerDiscoveryService
     {
         var devices = new List<ScannerDevice>();
         using var searcher = new ManagementObjectSearcher(
-            "SELECT Name, Manufacturer, Status, PNPClass, PNPDeviceID FROM Win32_PnPEntity " +
+            "SELECT Name, Manufacturer, Status, PNPClass, PNPDeviceID, ConfigManagerErrorCode FROM Win32_PnPEntity " +
             "WHERE PNPClass = 'Image' OR Name LIKE '%scanner%' OR Name LIKE '%ScanSnap%'");
 
         using var results = searcher.Get();
