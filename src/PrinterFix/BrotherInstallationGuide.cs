@@ -15,8 +15,7 @@ public partial class MainWindow
         if (connection == MessageBoxResult.Cancel) return;
 
         var wifi = connection == MessageBoxResult.Yes;
-        var wifiSteps =
-            ? "WI-FI INSTALLATION — BROTHER HL-L3210CW\n\n" +
+        var wifiSteps = "WI-FI INSTALLATION — BROTHER HL-L3210CW\n\n" +
               "Before you begin\n" +
               "• Turn on the printer and keep it near your Wi-Fi router during setup.\n" +
               "• Connect this PC to the Wi-Fi network you want the printer to use. Avoid guest Wi-Fi.\n" +
