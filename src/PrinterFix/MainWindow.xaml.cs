@@ -45,6 +45,40 @@ public partial class MainWindow : Window
         catch (Exception ex) { StatusText.Text = $"Could not enumerate printers: {ex.Message}"; }
     }
 
+    private void DiagnosePrinter_Click(object sender, RoutedEventArgs e)
+    {
+        if (PrintersList.SelectedItem is not PrinterItem selected)
+        {
+            StatusText.Text = "Select a printer first.";
+            return;
+        }
+
+        try
+        {
+            using var server = new LocalPrintServer();
+            var queue = server.GetPrintQueue(selected.Name);
+            queue.Refresh();
+            var flags = queue.QueueStatus;
+            var advice = new List<string>();
+
+            if (flags.HasFlag(PrintQueueStatus.PaperOut)) advice.Add("Load paper in the printer.");
+            if (flags.HasFlag(PrintQueueStatus.PaperJam)) advice.Add("Clear the paper jam, then retry.");
+            if (flags.HasFlag(PrintQueueStatus.PaperProblem)) advice.Add("Check paper size, tray and feed settings.");
+            if (flags.HasFlag(PrintQueueStatus.Offline)) advice.Add("Printer is offline. Check power, Wi-Fi/USB and Windows printer status.");
+            if (flags.HasFlag(PrintQueueStatus.Error)) advice.Add("Windows reports a printer error. Check the device display and connection.");
+            if (flags.HasFlag(PrintQueueStatus.Toner לow)) advice.Add("Toner is low; prepare a replacement cartridge.");
+            if (flags.HasFlag(PrintQueueStatus.Paused)) advice.Add("The queue is paused. Resume it in Windows printer settings.");
+            if (flags.HasFlag(PrintQueueStatus.Busy)) advice.Add("Printer is busy. Wait for the current job to finish.");
+            if (flags.HasFlag(PrintQueueStatus.None) || advice.Count == 0) advice.Add("Windows reports no common queue fault. Check the printer display and connection if printing still fails.");
+
+            var summary = $"Printer: {selected.Name}\\nQueue status: {flags}\\nPending jobs: {queue.NumberOfJobs}\\n\\nRecommended checks:\\n• "
+                + string.Join("\\n• ", advice);
+            MessageBox.Show(summary, "Printer diagnosis", MessageBoxButton.OK, MessageBoxImage.Information);
+            StatusText.Text = $"Diagnosis complete for '{selected.Name}'.";
+        }
+        catch (Exception ex) { StatusText.Text = $"Could not diagnose printer: {ex.Message}"; }
+    }
+
     private void BrotherButton_Click(object sender, RoutedEventArgs e) => OpenUrl(BrotherSupportUrl);
 
     private void OpenPrinterSettings_Click(object sender, RoutedEventArgs e) =>
