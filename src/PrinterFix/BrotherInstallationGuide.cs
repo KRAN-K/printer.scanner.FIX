@@ -15,7 +15,7 @@ public partial class MainWindow
         if (connection == MessageBoxResult.Cancel) return;
 
         var wifi = connection == MessageBoxResult.Yes;
-        var steps = wifi
+        var wifiSteps =
             ? "WI-FI INSTALLATION — BROTHER HL-L3210CW\n\n" +
               "Before you begin\n" +
               "• Turn on the printer and keep it near your Wi-Fi router during setup.\n" +
@@ -32,7 +32,7 @@ public partial class MainWindow
               "• Select the Brother queue and choose Diagnose selected printer. Check the driver and port details.\n" +
               "• Open Windows printer settings and print a test page only when you are ready.\n" +
               "• If Windows does not find the printer, confirm the PC and printer are on the same network and check the printer's network report for its IP address. You can then use Test Brother printer IP.";
-        var usb = "USB INSTALLATION — BROTHER HL-L3210CW\n\n" +
+        var usbSteps = "USB INSTALLATION — BROTHER HL-L3210CW\n\n" +
                   "Before you begin\n" +
                   "• Turn on the printer and have a USB printer cable ready.\n" +
                   "• Keep the USB cable disconnected from the PC until the Brother installer asks you to connect it, unless the installer specifically says otherwise.\n\n" +
@@ -47,7 +47,8 @@ public partial class MainWindow
                   "• Select the Brother queue and choose Diagnose selected printer. Check the driver and port details.\n" +
                   "• Open Windows printer settings and print a test page only when you are ready.\n" +
                   "• If Windows does not detect it, try another direct USB port and check Device Manager for an error.";
-        
+        var steps = wifi ? wifiSteps : usbSteps;
+
         MessageBox.Show(
             steps + "\n\nPrinterFix does not download, run, or install drivers for you. Use only Brother's official package. The HL-L3210CW is a printer-only model and has no scanner.",
             "Brother installation guide",
