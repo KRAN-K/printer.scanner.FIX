@@ -1,4 +1,5 @@
 using System.Windows;
+using System.ServiceProcess;
 
 namespace PrinterFix;
 
@@ -64,6 +65,25 @@ public partial class MainWindow
             report.Add("• Open Windows scanner settings and confirm the device is available.");
             report.Add("• For a test scan, use Windows Scan or the scanner manufacturer's application.");
             report.Add("• If the device is missing or unavailable, install the current driver/software from its manufacturer.");
+            report.Add("");
+            report.Add("WINDOWS IMAGE ACQUISITION (WIA) SERVICE");
+            try
+            {
+                using var wia = new ServiceController("stisvc");
+                wia.Refresh();
+                report.Add($"Still Image Acquisition service: {wia.Status}");
+                report.Add(wia.Status == ServiceControllerStatus.Running
+                    ? "The Windows imaging service is running; this alone does not confirm scanner communication."
+                    : "The Windows imaging service is not running. If this scanner relies on WIA, start it through Windows Services after confirming no scan is in progress.");
+            }
+            catch (InvalidOperationException)
+            {
+                report.Add("Windows did not expose the Still Image Acquisition service on this PC.");
+            }
+            catch (Exception ex)
+            {
+                report.Add($"Could not inspect the WIA service: {ex.Message}");
+            }
         }
 
         MessageBox.Show(string.Join(Environment.NewLine, report),
