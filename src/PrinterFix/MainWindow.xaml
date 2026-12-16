@@ -5,7 +5,12 @@
         Background="{StaticResource BackgroundBrush}" Foreground="#F4F5F7"
         WindowStartupLocation="CenterScreen">
     <Grid Margin="26">
-        <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
         <DockPanel Grid.Row="0" Margin="0,0,0,24">
             <StackPanel>
                 <TextBlock Text="PRINTERFIX" FontSize="13" FontWeight="Bold" Foreground="#F05A60" />
@@ -25,26 +30,53 @@
             </DockPanel>
         </Border>
         <Grid Grid.Row="2">
-            <Grid.ColumnDefinitions><ColumnDefinition Width="1.25*"/><ColumnDefinition Width="18"/><ColumnDefinition Width="0.9*"/></Grid.ColumnDefinitions>
-            <Border Grid.Column="0" Background="{StaticResource PanelBrush}" CornerRadius="10" Padding="18">
-                <DockPanel>
-                    <TextBlock DockPanel.Dock="Top" Text="Detected printers" FontSize="19" FontWeight="SemiBold" Margin="0,0,0,14"/>
-                    <ListView x:Name="PrintersList" Background="Transparent" BorderThickness="0" Foreground="#F4F5F7">
-                        <ListView.View><GridView>
-                            <GridViewColumn Header="Printer" DisplayMemberBinding="{Binding Name}" Width="260"/>
-                            <GridViewColumn Header="Status" DisplayMemberBinding="{Binding Status}" Width="150"/>
-                            <GridViewColumn Header="Jobs" DisplayMemberBinding="{Binding Jobs}" Width="55"/>
-                        </GridView></ListView.View>
-                    </ListView>
-                </DockPanel>
-            </Border>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="1.25*"/>
+                <ColumnDefinition Width="18"/>
+                <ColumnDefinition Width="0.9*"/>
+            </Grid.ColumnDefinitions>
+            <Grid Grid.Column="0">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="1*"/>
+                    <RowDefinition Height="18"/>
+                    <RowDefinition Height="1*"/>
+                </Grid.RowDefinitions>
+                <Border Grid.Row="0" Background="{StaticResource PanelBrush}" CornerRadius="10" Padding="18">
+                    <DockPanel>
+                        <TextBlock DockPanel.Dock="Top" Text="Detected printers" FontSize="19" FontWeight="SemiBold" Margin="0,0,0,14"/>
+                        <ListView x:Name="PrintersList" Background="Transparent" BorderThickness="0" Foreground="#F4F5F7">
+                            <ListView.View><GridView>
+                                <GridViewColumn Header="Printer" DisplayMemberBinding="{Binding Name}" Width="260"/>
+                                <GridViewColumn Header="Status" DisplayMemberBinding="{Binding Status}" Width="150"/>
+                                <GridViewColumn Header="Jobs" DisplayMemberBinding="{Binding Jobs}" Width="55"/>
+                            </GridView></ListView.View>
+                        </ListView>
+                    </DockPanel>
+                </Border>
+                <Border Grid.Row="2" Background="{StaticResource PanelBrush}" CornerRadius="10" Padding="18">
+                    <DockPanel>
+                        <StackPanel DockPanel.Dock="Top" Margin="0,0,0,10">
+                            <TextBlock Text="Detected scanners" FontSize="19" FontWeight="SemiBold"/>
+                            <TextBlock Text="Windows imaging devices, including supported ScanSnap models." Foreground="#AEB5C0" FontSize="12" Margin="0,4,0,0"/>
+                        </StackPanel>
+                        <ListView x:Name="ScannersList" Background="Transparent" BorderThickness="0" Foreground="#F4F5F7">
+                            <ListView.View><GridView>
+                                <GridViewColumn Header="Scanner" DisplayMemberBinding="{Binding Name}" Width="220"/>
+                                <GridViewColumn Header="Manufacturer" DisplayMemberBinding="{Binding Manufacturer}" Width="120"/>
+                                <GridViewColumn Header="Status" DisplayMemberBinding="{Binding Status}" Width="85"/>
+                            </GridView></ListView.View>
+                        </ListView>
+                    </DockPanel>
+                </Border>
+            </Grid>
             <Border Grid.Column="2" Background="{StaticResource PanelBrush}" CornerRadius="10" Padding="18">
                 <StackPanel>
                     <TextBlock Text="Quick repairs" FontSize="19" FontWeight="SemiBold" Margin="0,0,0,14"/>
-                    <TextBlock Text="These actions inspect Windows and help you resolve common printing problems." Foreground="#AEB5C0" TextWrapping="Wrap" Margin="0,0,0,18"/>
+                    <TextBlock Text="These actions inspect Windows and help you resolve common device problems." Foreground="#AEB5C0" TextWrapping="Wrap" Margin="0,0,0,18"/>
                     <Button Content="Open Windows printer settings" Height="42" Margin="0,0,0,10" Click="OpenPrinterSettings_Click"/>
                     <Button Content="Open Windows scanner settings" Height="42" Margin="0,0,0,10" Click="OpenScannerSettings_Click"/>
-                    <Button Content="Diagnose selected printer" Height="42" Margin="0,0,0,10" Click="DiagnosePrinter_Click"/>\n                    <Button Content="Check print spooler" Height="42" Margin="0,0,0,10" Click="CheckSpooler_Click"/>
+                    <Button Content="Diagnose selected printer" Height="42" Margin="0,0,0,10" Click="DiagnosePrinter_Click"/>
+                    <Button Content="Check print spooler" Height="42" Margin="0,0,0,10" Click="CheckSpooler_Click"/>
                     <Button Content="Restart print spooler" Height="42" Margin="0,0,0,10" Click="RestartSpooler_Click"/>
                     <Button Content="Clear selected printer queue" Height="42" Margin="0,0,0,10" Click="ClearQueue_Click"/>
                     <Button Content="Open Brother HL-L3210CW support" Height="42" Margin="0,0,0,10" Click="BrotherButton_Click"/>
