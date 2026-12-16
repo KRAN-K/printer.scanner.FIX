@@ -2,7 +2,7 @@ using System.Management;
 
 namespace PrinterFix;
 
-public sealed record ScannerDevice(string Name, string Manufacturer, string Status, string DeviceId);
+public sealed record ScannerDevice(string Name, string Manufacturer, string Status, string DeviceId, int? ProblemCode = null, string DeviceClass = "");
 
 public static class ScannerDiscoveryService
 {
@@ -52,7 +52,16 @@ public static class ScannerDiscoveryService
                     ? "Present"
                     : string.IsNullOrWhiteSpace(rawStatus) ? "Status unknown" : rawStatus;
 
-                devices.Add(new ScannerDevice(name, manufacturer, status, Read(item, "PNPDeviceID")));
+                var rawProblemCode = item.GetPropertyValue("ConfigManagerErrorCode");
+                int? problemCode = rawProblemCode is null ? null : Convert.ToInt32(rawProblemCode);
+
+                devices.Add(new ScannerDevice(
+                    name,
+                    manufacturer,
+                    status,
+                    Read(item, "PNPDeviceID"),
+                    problemCode,
+                    Read(item, "PNPClass")));
             }
         }
 
