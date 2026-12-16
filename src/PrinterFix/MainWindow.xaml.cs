@@ -64,6 +64,10 @@ public partial class MainWindow : Window
             if (flags.HasFlag(PrintQueueStatus.PaperOut)) advice.Add("Load paper in the printer.");
             if (flags.HasFlag(PrintQueueStatus.PaperJam)) advice.Add("Clear the paper jam, then retry.");
             if (flags.HasFlag(PrintQueueStatus.PaperProblem)) advice.Add("Check paper size, tray and feed settings.");
+            if (flags.HasFlag(PrintQueueStatus.TonerLow)) advice.Add("Toner is low; prepare a replacement cartridge.");
+            if (flags.HasFlag(PrintQueueStatus.NoToner)) advice.Add("The printer reports no toner. Check or replace the toner cartridge.");
+            if (flags.HasFlag(PrintQueueStatus.DoorOpen)) advice.Add("Close the printer access door or cover.");
+            if (flags.HasFlag(PrintQueueStatus.OutputBinFull)) advice.Add("Empty the output tray.");
             if (flags.HasFlag(PrintQueueStatus.Offline)) advice.Add("Printer is offline. Check power, Wi-Fi/USB and Windows printer status.");
             if (flags.HasFlag(PrintQueueStatus.Error)) advice.Add("Windows reports a printer error. Check the device display and connection.");
             if (flags.HasFlag(PrintQueueStatus.Toner לow)) advice.Add("Toner is low; prepare a replacement cartridge.");
