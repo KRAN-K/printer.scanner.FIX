@@ -32,7 +32,8 @@
                     <ListView x:Name="PrintersList" Background="Transparent" BorderThickness="0" Foreground="#F4F5F7">
                         <ListView.View><GridView>
                             <GridViewColumn Header="Printer" DisplayMemberBinding="{Binding Name}" Width="260"/>
-                            <GridViewColumn Header="Status" DisplayMemberBinding="{Binding Status}" Width="125"/>
+                            <GridViewColumn Header="Status" DisplayMemberBinding="{Binding Status}" Width="150"/>
+                            <GridViewColumn Header="Jobs" DisplayMemberBinding="{Binding Jobs}" Width="55"/>
                         </GridView></ListView.View>
                     </ListView>
                 </DockPanel>
