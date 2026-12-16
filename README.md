@@ -2,18 +2,31 @@
 
 A Windows desktop utility for installing, diagnosing, and repairing printers and scanners.
 
-## First supported device
-- Brother HL-L3210CW (USB and network printer setup, status checks, queue repair, test page)
-- Note: HL-L3210CW is a printer-only model; scanner workflows will be supported for multifunction devices.
+## Device support goals
+
+PrinterFix is intended to grow into a unified Windows printer **and scanner** troubleshooting tool. Scanner support is a core part of the product roadmap, not an afterthought.
+
+### First printer target
+- Brother HL-L3210CW (USB and network printer setup, status checks, queue repair, test-page workflow)
+- Note: the HL-L3210CW is printer-only and has no scanner hardware.
+
+### Scanner roadmap
+- **Priority: Fujitsu/Ricoh ScanSnap devices.** Add dedicated detection, health checks, software/driver checks, and guided repair workflows for ScanSnap scanners.
+- Also plan support for multifunction printer/scanner devices from Brother, HP, Canon, and Epson.
+- Build scanner support behind a provider-based architecture so ScanSnap-specific integration can coexist with Windows WIA/TWAIN-compatible scanners.
+- Prefer official manufacturer software, drivers, and documented interfaces. Do not silently replace ScanSnap Home settings, profiles, destinations, or firmware.
+- Scanner capabilities will be detected separately from printer queues; a printer-only device must never be presented as having a scanner.
+
+See [Scanner support roadmap](docs/SCANNER_SUPPORT_ROADMAP.md) for the planned architecture and feature stages.
 
 ## Technology
 - C# / WPF
 - .NET 10
 - Windows 10/11
-- Windows print subsystem, PowerShell and network discovery
+- Windows print subsystem, with scanner integrations added through dedicated providers
 
 ## Safety
-PrinterFix will never silently download or install third-party drivers. Driver packages must come from the device manufacturer's official support site, and installation will require an explicit user action and Windows elevation when needed.
+PrinterFix will never silently download or install third-party drivers. Driver and scanner software packages must come from the device manufacturer's official support site, and installation will require an explicit user action and Windows elevation when needed. Repair actions should preserve existing ScanSnap profiles and user configuration.
 
 ## Build
 Open `src/PrinterFix/PrinterFix.csproj` in Visual Studio 2026 or run:
@@ -22,4 +35,4 @@ dotnet build src/PrinterFix/PrinterFix.csproj
 ```
 
 ## Status
-Initial application scaffold. Device discovery and repair actions are being implemented incrementally.
+The initial Windows desktop app can enumerate printer queues, diagnose common queue faults, inspect/restart Print Spooler, and request cancellation of selected printer jobs. Scanner UI is currently a Windows settings shortcut only; actual scanner detection, ScanSnap integration, and scan workflows are planned work and are not implemented yet.
