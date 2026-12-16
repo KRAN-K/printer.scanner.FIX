@@ -119,6 +119,33 @@ public partial class MainWindow : Window
             queue.Refresh();
             var flags = queue.QueueStatus;
             var advice = new List<string>();
+            var driverReport = new List<string>
+            {
+                "INSTALLED WINDOWS PRINTER CONFIGURATION (READ-ONLY)"
+            };
+            try
+            {
+                var installed = PrinterDriverDiscovery.FindPrinter(selected.Name);
+                if (installed is null)
+                {
+                    driverReport.Add("Windows did not return a matching Win32_Printer record.");
+                }
+                else
+                {
+                    driverReport.Add($"Driver: {installed.DriverName}");
+                    driverReport.Add($"Port: {installed.PortName}");
+                    driverReport.Add($"Network queue: {(installed.IsNetworkPrinter ? "Yes" : "No")}");
+                    driverReport.Add($"Shared: {(installed.IsShared ? "Yes" : "No")}");
+                    driverReport.Add($"Print processor: {installed.PrintProcessor ?? "Not reported"}");
+                    driverReport.Add($"Data type: {installed.DataType ?? "Not reported"}");
+                    if (selected.Name.Contains("HL-L3210CW", StringComparison.OrdinalIgnoreCase))
+                        driverReport.Add("For this Brother model, compare the installed driver with the current HL-L3210CW package on Brother's official support page before reinstalling anything.");
+                }
+            }
+            catch (Exception ex)
+            {
+                driverReport.Add($"Could not inspect Windows printer configuration: {ex.Message}");
+            }
 
             if (flags.HasFlag(PrintQueueStatus.PaperOut)) advice.Add("Load paper in the printer.");
             if (flags.HasFlag(PrintQueueStatus.PaperJam)) advice.Add("Clear the paper jam, then retry.");
@@ -133,8 +160,9 @@ public partial class MainWindow : Window
             if (flags.HasFlag(PrintQueueStatus.Busy)) advice.Add("Printer is busy. Wait for the current job to finish.");
             if (flags.HasFlag(PrintQueueStatus.None) || advice.Count == 0) advice.Add("Windows reports no common queue fault. Check the printer display and connection if printing still fails.");
 
-            var summary = $"Printer: {selected.Name}\nQueue status: {flags}\nPending jobs: {queue.NumberOfJobs}\n\nRecommended checks:\n• "
-                + string.Join("\n• ", advice);
+            var summary = $"Printer: {selected.Name}\nQueue status: {flags}\nPending jobs: {queue.NumberOfJobs}\n\n"
+                + string.Join("\n", driverReport)
+                + "\n\nRecommended checks:\n• " + string.Join("\n• ", advice);
             MessageBox.Show(summary, "Printer diagnosis", MessageBoxButton.OK, MessageBoxImage.Information);
             StatusText.Text = $"Diagnosis complete for '{selected.Name}'.";
         }
