@@ -15,9 +15,9 @@ PrinterFix must support both printers and scanners. Scanner troubleshooting is a
 
 ## Planned architecture
 
-- `IScannerProvider`: common contract for discovery, device details, health checks, and supported actions.
-- `WindowsScannerProvider`: Windows-native discovery and WIA/TWAIN capability checks where available.
-- `ScanSnapProvider`: dedicated ScanSnap detection and diagnostics, integrating with officially supported ScanSnap software/interfaces where feasible.
+- `IScannerProvider`: implemented common discovery contract, ready to extend with health checks and supported actions.
+- `WindowsScannerProvider`: implemented preliminary Windows Plug and Play inventory for likely non-ScanSnap imaging devices; definitive WIA/TWAIN capability checks remain future work.
+- `ScanSnapProvider`: implemented a separate preliminary ScanSnap identity-detection path. Official ScanSnap Home SDK integration and diagnostics remain future work.
 - `ScannerDevice`: normalized model, connection, availability, driver/software state, and provider identity.
 - Scanner diagnostics should report actionable findings without assuming that every scanner exposes the same status information.
 
@@ -54,4 +54,4 @@ Integration research confirmed an important vendor constraint: ScanSnap does not
 
 ## Current implementation status
 
-Implemented first increment: preliminary, read-only scanner/imaging-device inventory using the Windows Plug and Play WMI class Win32_PnPEntity. The dashboard lists likely devices separately from printer queues and labels the result as preliminary. This is not a confirmed WIA/TWAIN scanner capability test and can include non-scanner imaging hardware on some systems. Not implemented yet: definitive scanner capability checks, ScanSnap-specific integration, ScanSnap Home/service diagnostics, scan execution, and scan-profile management. The Windows scanner settings shortcut remains available. This roadmap records the intended product direction; it is not a claim that these later features are already available.
+Implemented: `IScannerProvider`, `WindowsScannerProvider`, and a separate `ScanSnapProvider`. Both currently use read-only Windows Plug and Play WMI inventory, with ScanSnap names routed through the dedicated provider and labeled as awaiting ScanSnap Home integration. This is still preliminary identity discovery, not a confirmed scanner capability or readiness test; generic imaging inventory can include non-scanner hardware. Not implemented yet: official ScanSnap SDK integration, ScanSnap Home/service diagnostics, definitive WIA capability checks for compatible devices, scan execution, and scan-profile management. The Windows scanner settings shortcut remains available.
