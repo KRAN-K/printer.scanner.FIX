@@ -28,6 +28,30 @@ public partial class MainWindow
             "• This inventory check does not prove the scanner can complete a scan."
         };
 
+        report.Add("");
+        report.Add("INSTALLED DEVICE DRIVER (READ-ONLY)");
+        try
+        {
+            var driver = ScannerDriverDiscovery.FindDriver(selected.DeviceId);
+            if (driver is null)
+            {
+                report.Add("No matching signed-driver inventory record was found. This is not conclusive for inbox or vendor-managed drivers.");
+            }
+            else
+            {
+                report.Add($"Provider: {driver.Provider}");
+                report.Add($"Version: {driver.Version}");
+                report.Add($"Driver date: {driver.Date}");
+                report.Add($"INF package: {driver.InfName}");
+                report.Add($"Digitally signed: {(driver.IsSigned ? "Yes" : "No")}");
+                report.Add("Driver metadata is informational; it does not prove the driver is compatible or functioning.");
+            }
+        }
+        catch (Exception ex)
+        {
+            report.Add($"Could not inspect installed driver metadata: {ex.Message}");
+        }
+
         if (isScanSnap)
         {
             report.Add("");
