@@ -11,9 +11,9 @@ public static class ScannerConnectionHints
         var report = new List<string>();
         var id = device.DeviceId ?? string.Empty;
         var isUsb = id.StartsWith("USB\\", StringComparison.OrdinalIgnoreCase);
-        var isNetwork = id.StartsWith("SWD\\", StringComparison.OrdinalIgnoreCase)
-            || id.StartsWith("ROOT\\", StringComparison.OrdinalIgnoreCase)
+        var isNetwork = id.StartsWith("WSD\\", StringComparison.OrdinalIgnoreCase)
             || id.Contains("WSD", StringComparison.OrdinalIgnoreCase)
+            || id.Contains("IP_")
             || device.Name.Contains("network", StringComparison.OrdinalIgnoreCase)
             || device.Name.Contains("WSD", StringComparison.OrdinalIgnoreCase);
 
@@ -35,6 +35,9 @@ public static class ScannerConnectionHints
             report.Add("Windows did not provide a reliable USB or network transport hint for this device.");
             report.Add("Check the manufacturer's connection utility and confirm whether the device is connected by USB or Wi-Fi/Ethernet.");
         }
+
+        if (!isNetwork)
+            return report;
 
         report.Add("");
         report.Add("ACTIVE NETWORK ADAPTERS");
