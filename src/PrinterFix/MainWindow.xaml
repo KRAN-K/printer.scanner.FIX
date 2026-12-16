@@ -1,7 +1,7 @@
 <Window x:Class="PrinterFix.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="PrinterFix" Height="760" Width="1120" MinHeight="650" MinWidth="950"
+        Title="PrinterFix" Height="800" Width="1180" MinHeight="680" MinWidth="980"
         Background="{StaticResource BackgroundBrush}" Foreground="#F4F5F7"
         WindowStartupLocation="CenterScreen">
     <Grid Margin="26">
@@ -44,6 +44,8 @@
                     <Button Content="Open Windows printer settings" Height="42" Margin="0,0,0,10" Click="OpenPrinterSettings_Click"/>
                     <Button Content="Open Windows scanner settings" Height="42" Margin="0,0,0,10" Click="OpenScannerSettings_Click"/>
                     <Button Content="Check print spooler" Height="42" Margin="0,0,0,10" Click="CheckSpooler_Click"/>
+                    <Button Content="Restart print spooler" Height="42" Margin="0,0,0,10" Click="RestartSpooler_Click"/>
+                    <Button Content="Clear selected printer queue" Height="42" Margin="0,0,0,10" Click="ClearQueue_Click"/>
                     <Button Content="Open Brother HL-L3210CW support" Height="42" Margin="0,0,0,10" Click="BrotherButton_Click"/>
                     <TextBlock x:Name="StatusText" Text="Ready. Refresh devices to begin." Foreground="#AEB5C0" TextWrapping="Wrap" Margin="0,14,0,0"/>
                 </StackPanel>
