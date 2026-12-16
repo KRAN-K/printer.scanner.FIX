@@ -12,13 +12,14 @@ public partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
-        Loaded += (_, _) => RefreshPrinters();
+        Loaded += (_, _) => RefreshDevices();
     }
 
-    private void RefreshButton_Click(object sender, RoutedEventArgs e) => RefreshPrinters();
+    private void RefreshButton_Click(object sender, RoutedEventArgs e) => RefreshDevices();
 
-    private void RefreshPrinters()
+    private void RefreshDevices()
     {
+        string printerSummary;
         try
         {
             using var server = new LocalPrintServer();
@@ -38,11 +39,35 @@ public partial class MainWindow : Window
                 }).OrderBy(p => p.Name).ToList();
 
             PrintersList.ItemsSource = devices;
-            StatusText.Text = devices.Count == 0
-                ? "No installed printers found. Connect your printer, then refresh."
-                : $"Found {devices.Count} installed printer(s). Select one to inspect or clear its queued jobs.";
+            printerSummary = devices.Count == 0
+                ? "No installed printers found."
+                : $"Found {devices.Count} printer(s).";
         }
-        catch (Exception ex) { StatusText.Text = $"Could not enumerate printers: {ex.Message}"; }
+        catch (Exception ex)
+        {
+            PrintersList.ItemsSource = Array.Empty<PrinterItem>();
+            printerSummary = $"Printer inventory unavailable: {ex.Message}";
+        }
+
+        RefreshScanners(printerSummary);
+    }
+
+    private void RefreshScanners(string printerSummary)
+    {
+        try
+        {
+            var scanners = ScannerDiscoveryService.Discover();
+            ScannersList.ItemsSource = scanners;
+            var scannerSummary = scanners.Count == 0
+                ? "No likely scanner devices found in Windows Plug and Play inventory."
+                : $"Found {scanners.Count} possible scanner/imaging device(s).";
+            StatusText.Text = $"{printerSummary} {scannerSummary} Discovery is preliminary; scanner functionality has not yet been tested.";
+        }
+        catch (Exception ex)
+        {
+            ScannersList.ItemsSource = Array.Empty<ScannerDevice>();
+            StatusText.Text = $"{printerSummary} Scanner discovery failed: {ex.Message}";
+        }
     }
 
     private void DiagnosePrinter_Click(object sender, RoutedEventArgs e)
@@ -74,8 +99,8 @@ public partial class MainWindow : Window
             if (flags.HasFlag(PrintQueueStatus.Busy)) advice.Add("Printer is busy. Wait for the current job to finish.");
             if (flags.HasFlag(PrintQueueStatus.None) || advice.Count == 0) advice.Add("Windows reports no common queue fault. Check the printer display and connection if printing still fails.");
 
-            var summary = $"Printer: {selected.Name}\\nQueue status: {flags}\\nPending jobs: {queue.NumberOfJobs}\\n\\nRecommended checks:\\n• "
-                + string.Join("\\n• ", advice);
+            var summary = $"Printer: {selected.Name}\nQueue status: {flags}\nPending jobs: {queue.NumberOfJobs}\n\nRecommended checks:\n• "
+                + string.Join("\n• ", advice);
             MessageBox.Show(summary, "Printer diagnosis", MessageBoxButton.OK, MessageBoxImage.Information);
             StatusText.Text = $"Diagnosis complete for '{selected.Name}'.";
         }
@@ -147,7 +172,7 @@ public partial class MainWindow : Window
             foreach (var job in jobs) job.Cancel();
             queue.Commit();
             StatusText.Text = $"Sent cancel requests for {jobs.Count} job(s) in '{selected.Name}'.";
-            RefreshPrinters();
+            RefreshDevices();
         }
         catch (Exception ex)
         {
