@@ -63,6 +63,33 @@ public sealed class PrinterIdentityDiscoveryTests
     }
 
     [Fact]
+    public void IdentifiesSamsungLaserModel()
+    {
+        var result = PrinterIdentityDiscovery.Identify("Accounts printer", "Samsung ML-2955ND");
+
+        Assert.Equal("Samsung", result.Manufacturer);
+        Assert.Equal("ML-2955ND", result.ModelHint);
+    }
+
+    [Fact]
+    public void IdentifiesZebraLabelPrinterModel()
+    {
+        var result = PrinterIdentityDiscovery.Identify("Zebra ZD421", "ZDesigner ZD421-203dpi ZPL");
+
+        Assert.Equal("Zebra", result.Manufacturer);
+        Assert.Equal("ZD421", result.ModelHint);
+    }
+
+    [Fact]
+    public void IdentifiesKonicaMinoltaBizhub()
+    {
+        var result = PrinterIdentityDiscovery.Identify("Copy Room", "KONICA MINOLTA bizhub C360i");
+
+        Assert.Equal("Konica Minolta", result.Manufacturer);
+        Assert.Equal("bizhub C360i", result.ModelHint);
+    }
+
+    [Fact]
     public void DoesNotTreatHpAsSubstringInsideAnotherWord()
     {
         var result = PrinterIdentityDiscovery.Identify(
