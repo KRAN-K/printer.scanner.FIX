@@ -138,7 +138,19 @@ public partial class MainWindow : Window
                     driverReport.Add($"Shared: {(installed.IsShared ? "Yes" : "No")}");
                     driverReport.Add($"Print processor: {installed.PrintProcessor ?? "Not reported"}");
                     driverReport.Add($"Data type: {installed.DataType ?? "Not reported"}");
-                    if (selected.Name.Contains("HL-L3210CW", StringComparison.OrdinalIgnoreCase))
+
+                    var identity = PrinterIdentityDiscovery.Identify(selected.Name, installed.DriverName);
+                    driverReport.Add("");
+                    driverReport.Add("PRINTER IDENTIFICATION (HEURISTIC)");
+                    driverReport.Add($"Likely manufacturer: {identity.Manufacturer}");
+                    driverReport.Add($"Model hint: {identity.ModelHint}");
+                    driverReport.Add($"Evidence confidence: {identity.Confidence}");
+                    foreach (var note in identity.Evidence)
+                        driverReport.Add($"• {note}");
+                    driverReport.Add("Identification is based on Windows queue/driver text; it does not verify the physical device or guarantee an exact model.");
+
+                    if (selected.Name.Contains("HL-L3210CW", StringComparison.OrdinalIgnoreCase) ||
+                        installed.DriverName.Contains("HL-L3210CW", StringComparison.OrdinalIgnoreCase))
                         driverReport.Add("For this Brother model, compare the installed driver with the current HL-L3210CW package on Brother's official support page before reinstalling anything.");
                 }
             }
