@@ -20,6 +20,8 @@ jobs:
         uses: actions/setup-dotnet@v4
         with:
           dotnet-version: 10.0.x
+      - name: Test printer identification
+        run: dotnet test tests/PrinterFix.Tests/PrinterFix.Tests.csproj --configuration Release
       - name: Restore
         run: dotnet restore src/PrinterFix/PrinterFix.csproj
       - name: Build
