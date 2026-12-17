@@ -170,26 +170,6 @@ public partial class MainWindow : Window
     }
 
 
-    private void DiagnoseScanner_Click(object sender, RoutedEventArgs e)
-    {
-        if (ScannersList.SelectedItem is not ScannerDevice selected)
-        {
-            StatusText.Text = "Select a scanner first.";
-            return;
-        }
-
-        try
-        {
-            var report = ScannerDiagnosticsService.CreateReport(selected);
-            MessageBox.Show(report, "Scanner diagnosis", MessageBoxButton.OK, MessageBoxImage.Information);
-            StatusText.Text = $"Read-only scanner checks completed for '{selected.Name}'. No changes were made.";
-        }
-        catch (Exception ex)
-        {
-            StatusText.Text = $"Could not complete scanner checks: {ex.Message}";
-        }
-    }
-
     private void DiagnoseWifi_Click(object sender, RoutedEventArgs e)
     {
         var report = new List<string>
