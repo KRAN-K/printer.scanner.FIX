@@ -1,4 +1,5 @@
 using System.Windows;
+using System.Diagnostics;
 using System.ServiceProcess;
 
 namespace PrinterFix;
@@ -97,6 +98,8 @@ public partial class MainWindow
                 report.Add($"Could not inspect ScanSnap Home registration: {ex.Message}");
             }
 
+            AppendScanSnapRuntimeChecks(report);
+
             report.Add("");
             report.Add("ScanSnap uses its vendor software integration; generic TWAIN/ISIS troubleshooting is not applicable.");
             report.Add("PrinterFix does not change ScanSnap Home profiles, destinations, or settings.");
@@ -133,6 +136,73 @@ public partial class MainWindow
         MessageBox.Show(string.Join(Environment.NewLine, report),
             "Scanner diagnosis", MessageBoxButton.OK, MessageBoxImage.Information);
         StatusText.Text = $"Read-only scanner checks completed for '{selected.Name}'. No device settings were changed.";
+    }
+
+    private static void AppendScanSnapRuntimeChecks(List<string> report)
+    {
+        report.Add("");
+        report.Add("RELATED SCANSNAP / PFU / RICOH WINDOWS SERVICES (READ-ONLY)");
+        var serviceMatches = new List<string>();
+        try
+        {
+            foreach (var service in ServiceController.GetServices())
+            {
+                using (service)
+                {
+                    try
+                    {
+                        if (service.ServiceName.Contains("scansnap", StringComparison.OrdinalIgnoreCase) ||
+                            service.ServiceName.Contains("pfu", StringComparison.OrdinalIgnoreCase) ||
+                            service.ServiceName.Contains("ricoh", StringComparison.OrdinalIgnoreCase) ||
+                            service.DisplayName.Contains("scansnap", StringComparison.OrdinalIgnoreCase) ||
+                            service.DisplayName.Contains("pfu", StringComparison.OrdinalIgnoreCase) ||
+                            service.DisplayName.Contains("ricoh", StringComparison.OrdinalIgnoreCase))
+                            serviceMatches.Add($"{service.DisplayName} ({service.ServiceName}): {service.Status}");
+                    }
+                    catch (Exception ex)
+                    {
+                        serviceMatches.Add($"A matching service could not be inspected: {ex.Message}");
+                    }
+                }
+            }
+            report.Add(serviceMatches.Count == 0
+                ? "No service with a ScanSnap/PFU/Ricoh name was found. Some components may not run as Windows services."
+                : string.Join(Environment.NewLine, serviceMatches));
+        }
+        catch (Exception ex)
+        {
+            report.Add($"Could not enumerate Windows services: {ex.Message}");
+        }
+
+        report.Add("");
+        report.Add("RELATED RUNNING SCANSNAP / PFU / RICOH PROCESSES (READ-ONLY)");
+        var processMatches = new List<string>();
+        try
+        {
+            foreach (var process in Process.GetProcesses())
+            {
+                using (process)
+                {
+                    try
+                    {
+                        if (process.ProcessName.Contains("scansnap", StringComparison.OrdinalIgnoreCase) ||
+                            process.ProcessName.Contains("pfu", StringComparison.OrdinalIgnoreCase) ||
+                            process.ProcessName.Contains("ricoh", StringComparison.OrdinalIgnoreCase))
+                            processMatches.Add(process.ProcessName);
+                    }
+                    catch { /* Process may exit or deny access during inventory. */ }
+                }
+            }
+            var names = processMatches.Distinct(StringComparer.OrdinalIgnoreCase)
+                .OrderBy(name => name, StringComparer.OrdinalIgnoreCase).ToList();
+            report.Add(names.Count == 0
+                ? "No matching ScanSnap/PFU/Ricoh process was visible during this check."
+                : string.Join(", ", names));
+        }
+        catch (Exception ex)
+        {
+            report.Add($"Could not enumerate running processes: {ex.Message}");
+        }
     }
 
     private static string DescribeDeviceProblem(int code) => code switch
