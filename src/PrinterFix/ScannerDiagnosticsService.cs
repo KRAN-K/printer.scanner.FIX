@@ -19,6 +19,8 @@ public static class ScannerDiagnosticsService
             "Windows Plug and Play detection confirms an enumerated device only. It does not prove that scanning is ready or that a test scan will work."
         };
 
+        AppendWindowsDeviceDetails(lines, device);
+
         if (IsScanSnap(device))
             AddScanSnapChecks(lines);
         else
@@ -28,6 +30,96 @@ public static class ScannerDiagnosticsService
         lines.Add("No settings, services, drivers, queues, or scanner profiles were changed.");
         return string.Join(Environment.NewLine, lines);
     }
+
+
+    private static void AppendWindowsDeviceDetails(List<string> lines, ScannerDevice device)
+    {
+        lines.Add("");
+        lines.Add("WINDOWS DEVICE AND DRIVER DETAILS (read-only)");
+        try
+        {
+            using var searcher = new ManagementObjectSearcher(
+                "SELECT DeviceID, ConfigManagerErrorCode, Service, ClassGuid FROM Win32_PnPEntity");
+            using var results = searcher.Get();
+            ManagementObject? match = null;
+            foreach (ManagementObject item in results)
+            {
+                var id = Convert.ToString(item.GetPropertyValue("DeviceID")) ?? string.Empty;
+                var pnpId = Convert.ToString(item.GetPropertyValue("PNPDeviceID")) ?? string.Empty;
+                if (string.Equals(id, device.DeviceId, StringComparison.OrdinalIgnoreCase) ||
+                    string.Equals(pnpId, device.DeviceId, StringComparison.OrdinalIgnoreCase))
+                {
+                    match = item;
+                    break;
+                }
+                item.Dispose();
+            }
+
+            if (match is null)
+            {
+                lines.Add("Windows did not return additional Plug and Play details for this device.");
+                return;
+            }
+
+            using (match)
+            {
+                var code = Convert.ToInt32(match.GetPropertyValue("ConfigManagerErrorCode") ?? 0);
+                var service = Convert.ToString(match.GetPropertyValue("Service")) ?? "Not reported";
+                var classGuid = Convert.ToString(match.GetPropertyValue("ClassGuid")) ?? "Not reported";
+                lines.Add($"Windows problem code: {code} ({DescribeProblemCode(code)})");
+                lines.Add($"Device service: {service}");
+                lines.Add($"Device class GUID: {classGuid}");
+            }
+        }
+        catch (Exception ex)
+        {
+            lines.Add($"Windows device details unavailable: {ex.Message}");
+        }
+
+        try
+        {
+            using var searcher = new ManagementObjectSearcher(
+                "SELECT DeviceID, DriverProviderName, DriverVersion, DriverDate, InfName, IsSigned, Signer FROM Win32_PnPSignedDriver");
+            using var results = searcher.Get();
+            var found = false;
+            foreach (ManagementObject item in results)
+            {
+                using (item)
+                {
+                    var id = Convert.ToString(item.GetPropertyValue("DeviceID")) ?? string.Empty;
+                    if (!string.Equals(id, device.DeviceId, StringComparison.OrdinalIgnoreCase))
+                        continue;
+                    found = true;
+                    lines.Add($"Driver provider: {Convert.ToString(item.GetPropertyValue("DriverProviderName")) ?? "Not reported"}");
+                    lines.Add($"Driver version: {Convert.ToString(item.GetPropertyValue("DriverVersion")) ?? "Not reported"}");
+                    lines.Add($"Driver date: {Convert.ToString(item.GetPropertyValue("DriverDate")) ?? "Not reported"}");
+                    lines.Add($"Driver INF: {Convert.ToString(item.GetPropertyValue("InfName")) ?? "Not reported"}");
+                    lines.Add($"Driver signed: {Convert.ToString(item.GetPropertyValue("IsSigned")) ?? "Not reported"}");
+                    lines.Add($"Driver signer: {Convert.ToString(item.GetPropertyValue("Signer")) ?? "Not reported"}");
+                    break;
+                }
+            }
+            if (!found) lines.Add("No matching signed-driver record was returned by Windows.");
+        }
+        catch (Exception ex)
+        {
+            lines.Add($"Driver metadata unavailable: {ex.Message}");
+        }
+    }
+
+    private static string DescribeProblemCode(int code) => code switch
+    {
+        0 => "device is working normally",
+        10 => "device could not start",
+        18 => "reinstall the device drivers",
+        22 => "device is disabled",
+        28 => "drivers are not installed",
+        31 => "Windows could not load the required drivers",
+        43 => "Windows stopped the device after reporting a problem",
+        45 => "device is not currently connected",
+        24 => "device is not present, not working correctly, or does not have all drivers installed",
+        _ => "see Device Manager for the vendor-specific explanation"
+    };
 
     private static void AddScanSnapChecks(List<string> lines)
     {
