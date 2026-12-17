@@ -13,7 +13,7 @@ public static class PrinterIdentityDiscovery
     private static readonly (string Vendor, string[] Tokens)[] Vendors =
     {
         ("Brother", new[] { "brother" }),
-        ("HP", new[] { "hewlett-packard", "hewlett packard", "hp " }),
+        ("HP", new[] { "hewlett-packard", "hewlett packard", "hp" }),
         ("Canon", new[] { "canon" }),
         ("Epson", new[] { "epson", "seiko" }),
         ("Ricoh", new[] { "ricoh", "gestetner", "savin", "lanier" }),
@@ -35,7 +35,8 @@ public static class PrinterIdentityDiscovery
 
         var matchedVendors = Vendors
             .Where(vendor => evidence.Any(value => vendor.Tokens.Any(token =>
-                value.Contains(token, StringComparison.OrdinalIgnoreCase))))
+                Regex.IsMatch(value, $@"(?<![A-Z0-9]){Regex.Escape(token)}(?![A-Z0-9])",
+                    RegexOptions.IgnoreCase | RegexOptions.CultureInvariant))))
             .Select(vendor => vendor.Vendor)
             .Distinct(StringComparer.OrdinalIgnoreCase)
             .ToArray();
@@ -52,11 +53,10 @@ public static class PrinterIdentityDiscovery
             ? (modelHint == "Not identified" ? "Manufacturer indication only" : "Manufacturer and model hint")
             : matchedVendors.Length > 1 ? "Ambiguous vendor evidence" : "Insufficient evidence";
 
-        var notes = new List<string>();
-        if (evidence.Any(value => value.Contains("driver", StringComparison.OrdinalIgnoreCase)))
-            notes.Add("Windows driver name inspected.");
-        if (!string.IsNullOrWhiteSpace(queueName))
-            notes.Add("Windows queue name inspected.");
+        var notes = new List<string>
+        {
+            "Windows queue name and installed driver name inspected."
+        };
         if (matchedVendors.Length == 1)
             notes.Add("Vendor token matched in the queue or driver text; this is a heuristic, not hardware attestation.");
         if (modelHint != "Not identified")
