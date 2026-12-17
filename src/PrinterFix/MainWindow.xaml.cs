@@ -139,6 +139,37 @@ public partial class MainWindow : Window
                     driverReport.Add($"Print processor: {installed.PrintProcessor ?? "Not reported"}");
                     driverReport.Add($"Data type: {installed.DataType ?? "Not reported"}");
 
+                    driverReport.Add("");
+                    driverReport.Add("WINDOWS PLUG AND PLAY CORRELATION (READ-ONLY)");
+                    if (string.IsNullOrWhiteSpace(installed.PnpDeviceId))
+                    {
+                        driverReport.Add("This queue does not expose a local PnP device ID. This is common for network/WSD/shared queues and is not itself an error.");
+                    }
+                    else
+                    {
+                        driverReport.Add($"PnP device ID: {installed.PnpDeviceId}");
+                        try
+                        {
+                            var pnp = PrinterPnpDiscovery.FindDevice(installed.PnpDeviceId);
+                            if (pnp is null)
+                            {
+                                driverReport.Add("No matching Win32_PnPEntity record was returned. Windows may not expose a local PnP record for this queue.");
+                            }
+                            else
+                            {
+                                driverReport.Add($"PnP device: {pnp.DeviceName}");
+                                driverReport.Add($"PnP manufacturer: {pnp.Manufacturer}");
+                                driverReport.Add($"Device class: {pnp.DeviceClass}");
+                                driverReport.Add($"Device Manager problem code: {(pnp.ProblemCode.HasValue ? pnp.ProblemCode.Value.ToString() : "Not reported")}");
+                                driverReport.Add("PnP metadata is a separate Windows evidence source; it does not prove print readiness or physical model identity.");
+                            }
+                        }
+                        catch (Exception pnpError)
+                        {
+                            driverReport.Add($"PnP correlation unavailable: {pnpError.Message}");
+                        }
+                    }
+
                     var identity = PrinterIdentityDiscovery.Identify(selected.Name, installed.DriverName);
                     driverReport.Add("");
                     driverReport.Add("PRINTER IDENTIFICATION (HEURISTIC)");
