@@ -76,8 +76,7 @@
                         <TextBlock Text="These actions inspect Windows and help you resolve common device problems." Foreground="#AEB5C0" TextWrapping="Wrap" Margin="0,0,0,18"/>
                         <Button Content="Open Windows printer settings" Height="42" Margin="0,0,0,10" Click="OpenPrinterSettings_Click"/>
                         <Button Content="Open Windows scanner settings" Height="42" Margin="0,0,0,10" Click="OpenScannerSettings_Click"/>
-                        <Button Content="Diagnose selected scanner" Height="42" Margin="0,0,0,10" Click="DiagnoseScanner_Click"/>
-                        <Button Content="Diagnose selected printer" Height="42" Margin="0,0,0,10" Click="DiagnosePrinter_Click"/>
+                            <Button Content="Diagnose selected printer" Height="42" Margin="0,0,0,10" Click="DiagnosePrinter_Click"/>
                     <Button Content="Diagnose selected scanner" Height="42" Margin="0,0,0,10" Click="DiagnoseScanner_Click"/>
                         <Button Content="Brother HL-L3210CW installation guide" Height="42" Margin="0,0,0,10" Click="BrotherInstallGuide_Click"/>
                         <Button Content="Verify Brother installation" Height="42" Margin="0,0,0,10" Click="VerifyBrotherInstallation_Click"/>
