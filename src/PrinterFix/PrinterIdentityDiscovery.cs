@@ -12,7 +12,7 @@ public static class PrinterIdentityDiscovery
 {
     private static readonly (string Vendor, string[] Tokens)[] Vendors =
     {
-        ("Brother", new[] { "brother", "br" }),
+        ("Brother", new[] { "brother" }),
         ("HP", new[] { "hewlett-packard", "hewlett packard", "hp " }),
         ("Canon", new[] { "canon" }),
         ("Epson", new[] { "epson", "seiko" }),
