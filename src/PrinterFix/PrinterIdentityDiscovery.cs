@@ -94,8 +94,8 @@ public static class PrinterIdentityDiscovery
             @"\bWorkCentre\s+[A-Z0-9-]{2,}\b",
             @"\bML-[A-Z0-9-]{3,}\b",
             @"\bSL-M[A-Z0-9-]{3,}\b",
-            @"\bZD[0-9]{2,}[A-Z0-9-]*\b",
-            @"\bZT[0-9]{2,}[A-Z0-9-]*\b",
+            @"\bZD[0-9]{2,}\b",
+            @"\bZT[0-9]{2,}\b",
             @"\be-STUDIO\s+[A-Z0-9-]{2,}\b",
             @"\bbizhub\s+[A-Z0-9-]{2,}\b"
         };
