@@ -51,7 +51,7 @@ public static class ScannerDiagnosticsService
         lines.Add("RELATED WINDOWS SERVICES (read-only)");
         try
         {
-            using var services = ServiceController.GetServices();
+            var services = ServiceController.GetServices();
             var matches = services
                 .Where(service => ContainsAny(service.ServiceName, "scansnap", "pfu", "ricoh") ||
                                   ContainsAny(service.DisplayName, "scansnap", "pfu", "ricoh"))
@@ -62,9 +62,13 @@ public static class ScannerDiagnosticsService
             else
                 foreach (var service in matches)
                 {
-                    try { lines.Add($"{service.DisplayName} ({service.ServiceName}): {service.Status}"); }
-                    catch (Exception ex) { lines.Add($"{service.DisplayName}: status unavailable ({ex.Message})"); }
+                    using (service)
+                    {
+                        try { lines.Add($"{service.DisplayName} ({service.ServiceName}): {service.Status}"); }
+                        catch (Exception ex) { lines.Add($"{service.DisplayName}: status unavailable ({ex.Message})"); }
+                    }
                 }
+            foreach (var service in services.Except(matches)) service.Dispose();
         }
         catch (Exception ex)
         {
