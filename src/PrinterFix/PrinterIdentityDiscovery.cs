@@ -20,7 +20,13 @@ public static class PrinterIdentityDiscovery
         ("Lexmark", new[] { "lexmark" }),
         ("Xerox", new[] { "xerox", "fuji xerox" }),
         ("Kyocera", new[] { "kyocera", "taskalfa", "ecosys" }),
-        ("Sharp", new[] { "sharp", "mx-" }),
+        ("Sharp", new[] { "sharp" }),
+        ("Samsung", new[] { "samsung" }),
+        ("Dell", new[] { "dell" }),
+        ("Zebra", new[] { "zebra" }),
+        ("Pantum", new[] { "pantum" }),
+        ("Toshiba", new[] { "toshiba" }),
+        ("Konica Minolta", new[] { "konica minolta", "konica" }),
         ("OKI", new[] { "oki", "oki data" })
     };
 
@@ -85,7 +91,13 @@ public static class PrinterIdentityDiscovery
             @"\bTASKalfa\s+[A-Z0-9-]{2,}\b",
             @"\bMP\s+C?\d{3,}[A-Z0-9-]*\b",
             @"\bVersaLink\s+[A-Z0-9-]{2,}\b",
-            @"\bWorkCentre\s+[A-Z0-9-]{2,}\b"
+            @"\bWorkCentre\s+[A-Z0-9-]{2,}\b",
+            @"\bML-[A-Z0-9-]{3,}\b",
+            @"\bSL-M[A-Z0-9-]{3,}\b",
+            @"\bZD[0-9]{2,}[A-Z0-9-]*\b",
+            @"\bZT[0-9]{2,}[A-Z0-9-]*\b",
+            @"\be-STUDIO\s+[A-Z0-9-]{2,}\b",
+            @"\bbizhub\s+[A-Z0-9-]{2,}\b"
         };
 
         foreach (var value in evidence)
