@@ -21,6 +21,6 @@ The `tests/PrinterFix.Tests` project exercises representative Brother, Canon, an
 ## Next steps
 
 1. Expand the model token catalog using actual Windows driver strings from supported printer families.
-2. Add a read-only PnP correlation layer where Windows exposes a trustworthy hardware identity, keeping it distinct from queue/driver text.
+2. Read-only PnP correlation is now shown when a printer queue exposes a matching `PNPDeviceID`; queues without one are reported as inconclusive (common for network/shared queues). PnP manufacturer, device class, and Device Manager problem code remain separate evidence from queue/driver text.
 3. Add manual hardware test cases for USB, Wi-Fi, WSD, shared queues, and print-server queues.
 4. Keep exact model-specific repair actions gated on sufficient evidence and explicit user confirmation.
