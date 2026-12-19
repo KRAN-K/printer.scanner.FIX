@@ -24,3 +24,8 @@ The `tests/PrinterFix.Tests` project exercises representative Brother, Canon, an
 2. Read-only PnP correlation is now shown when a printer queue exposes a matching `PNPDeviceID`; queues without one are reported as inconclusive (common for network/shared queues). PnP manufacturer, device class, and Device Manager problem code remain separate evidence from queue/driver text.
 3. Add manual hardware test cases for USB, Wi-Fi, WSD, shared queues, and print-server queues.
 4. Keep exact model-specific repair actions gated on sufficient evidence and explicit user confirmation.
+
+
+## Local network discovery
+
+PrinterFix also has a user-triggered **Search Wi-Fi** action. It checks active Wi-Fi and Ethernet IPv4 interfaces and probes only the directly connected local subnet for common printer services (9100, 631, and 515), plus web ports (80 and 443) for neutral, unconfirmed network-device hints. Subnets larger than 254 hosts are skipped. Devices exposing a common printer service are highlighted red in the Available on Wi-Fi panel; web-only devices remain neutral. This is not model identification and does not add a Windows queue, install a driver, or modify network settings. The separate Refresh devices action reloads Windows-installed printers and preliminary scanner inventory.
