@@ -6,5 +6,27 @@
         <SolidColorBrush x:Key="AccentBrush" Color="#D9272E"/>
         <SolidColorBrush x:Key="PanelBrush" Color="#20242B"/>
         <SolidColorBrush x:Key="BackgroundBrush" Color="#15181D"/>
+        <SolidColorBrush x:Key="MutedTextBrush" Color="#969DA7"/>
+        <SolidColorBrush x:Key="ControlBackgroundBrush" Color="#343A43"/>
+        <SolidColorBrush x:Key="ControlForegroundBrush" Color="#D5D8DD"/>
+        <SolidColorBrush x:Key="ControlBorderBrush" Color="#505762"/>
+        <Style TargetType="Button">
+            <Setter Property="Background" Value="{StaticResource ControlBackgroundBrush}"/>
+            <Setter Property="Foreground" Value="{StaticResource ControlForegroundBrush}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource ControlBorderBrush}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Padding" Value="10,5"/>
+            <Setter Property="FontSize" Value="13"/>
+        </Style>
+        <Style TargetType="TextBox">
+            <Setter Property="Background" Value="#30353D"/>
+            <Setter Property="Foreground" Value="#E0E2E6"/>
+            <Setter Property="CaretBrush" Value="#E0E2E6"/>
+            <Setter Property="BorderBrush" Value="#555D68"/>
+        </Style>
+        <Style TargetType="ListView">
+            <Setter Property="Foreground" Value="#C8CDD4"/>
+            <Setter Property="Background" Value="Transparent"/>
+        </Style>
     </Application.Resources>
 </Application>
