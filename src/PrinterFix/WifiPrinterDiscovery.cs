@@ -1,3 +1,4 @@
+using System.Buffers.Binary;
 using System.Net;
 using System.Net.NetworkInformation;
 using System.Net.Sockets;
@@ -75,8 +76,8 @@ public static class WifiPrinterDiscovery
 
     private static IEnumerable<IPAddress>? GetRange(IPAddress address, IPAddress mask)
     {
-        var ip = BitConverter.ToUInt32(address.GetAddressBytes(), 0);
-        var maskValue = BitConverter.ToUInt32(mask.GetAddressBytes(), 0);
+        var ip = BinaryPrimitives.ReadUInt32BigEndian(address.GetAddressBytes());
+        var maskValue = BinaryPrimitives.ReadUInt32BigEndian(mask.GetAddressBytes());
         var network = ip & maskValue;
         var broadcast = network | ~maskValue;
         var hostCount = (long)broadcast - network - 1;
@@ -86,7 +87,8 @@ public static class WifiPrinterDiscovery
         var results = new List<IPAddress>((int)hostCount);
         for (uint current = network + 1; current < broadcast; current++)
         {
-            var bytes = BitConverter.GetBytes(current);
+            var bytes = new byte[4];
+            BinaryPrimitives.WriteUInt32BigEndian(bytes, current);
             results.Add(new IPAddress(bytes));
         }
         return results;
