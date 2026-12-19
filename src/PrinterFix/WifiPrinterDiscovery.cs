@@ -10,7 +10,7 @@ public sealed record WifiPrinterCandidate(string Address, string Evidence, strin
 
 public static class WifiPrinterDiscovery
 {
-    private static readonly int[] PrinterPorts = [9100, 631, 515];
+    private static readonly int[] PrinterPorts = [9100, 631, 515, 5357];
     private static readonly int[] WebPorts = [80, 443];
 
     // Searches only directly connected Wi-Fi/Ethernet IPv4 subnet(s), capped at
@@ -51,6 +51,7 @@ public static class WifiPrinterDiscovery
                     {
                         var printerOpen = await ProbeAnyAsync(address, PrinterPorts, cancellationToken);
                         var webOpen = await ProbeAnyAsync(address, WebPorts, cancellationToken);
+                        var pingResponded = await PingHostAsync(address, cancellationToken);
                         if (printerOpen.Count > 0)
                         {
                             candidates.Add(new WifiPrinterCandidate(
@@ -62,8 +63,15 @@ public static class WifiPrinterDiscovery
                         {
                             candidates.Add(new WifiPrinterCandidate(
                                 address.ToString(),
-                                "Network device with web service — not confirmed as printer",
+                                "Network device with web service — check for Brother printer",
                                 string.Join(", ", webOpen)));
+                        }
+                        else if (pingResponded)
+                        {
+                            candidates.Add(new WifiPrinterCandidate(
+                                address.ToString(),
+                                "Device responds on local network — check for printer",
+                                "Ping"));
                         }
                     }
                     finally { gate.Release(); }
@@ -95,6 +103,20 @@ public static class WifiPrinterDiscovery
         return results;
     }
 
+    private static async Task<bool> PingHostAsync(IPAddress address, CancellationToken cancellationToken)
+    {
+        try
+        {
+            using var ping = new Ping();
+            var reply = await ping.SendPingAsync(address, TimeSpan.FromMilliseconds(700));
+            return reply.Status == IPStatus.Success;
+        }
+        catch (Exception ex) when (ex is PingException or OperationCanceledException or InvalidOperationException)
+        {
+            return false;
+        }
+    }
+
     private static async Task<List<int>> ProbeAnyAsync(
         IPAddress address, IEnumerable<int> ports, CancellationToken cancellationToken)
     {
@@ -105,7 +127,7 @@ public static class WifiPrinterDiscovery
             try
             {
                 using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
-                timeout.CancelAfter(TimeSpan.FromMilliseconds(350));
+                timeout.CancelAfter(TimeSpan.FromMilliseconds(900));
                 await client.ConnectAsync(address, port, timeout.Token);
                 open.Add(port);
             }
