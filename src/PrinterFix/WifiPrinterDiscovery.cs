@@ -12,7 +12,7 @@ public static class WifiPrinterDiscovery
     private static readonly int[] PrinterPorts = [9100, 631, 515];
     private static readonly int[] WebPorts = [80, 443];
 
-    // Searches only the directly connected Wi-Fi IPv4 subnet(s), capped at
+    // Searches only directly connected Wi-Fi/Ethernet IPv4 subnet(s), capped at
     // 254 hosts per interface. It does not cross routers or change settings.
     public static async Task<IReadOnlyList<WifiPrinterCandidate>> DiscoverAsync(
         CancellationToken cancellationToken = default)
