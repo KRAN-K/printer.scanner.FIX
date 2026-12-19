@@ -7,6 +7,7 @@ namespace PrinterFix;
 
 public partial class MainWindow : Window
 {
+    private const string GitHubReleasesUrl = "https://api.github.com/repos/KRAN-K/printer.scanner.FIX/releases?per_page=10";
     private const string BrotherSupportUrl = "https://support.brother.com/g/b/downloadlist.aspx?c=us&lang=en&os=135&prod=hll3210cw_us_eu_as";
     private const string BrotherAndroidGuideUrl = "https://support.brother.com/g/b/faqend.aspx?c=us&faqid=faq00100427_007&lang=en&pfs=1&prod=hll3210cw_us_eu_as";
     private const string BrotherAndroidAppUrl = "https://play.google.com/store/apps/details?id=com.brother.mfc.brprint";
@@ -15,6 +16,74 @@ public partial class MainWindow : Window
     {
         InitializeComponent();
         Loaded += (_, _) => RefreshDevices();
+    }
+
+    private async void UpdateButton_Click(object sender, RoutedEventArgs e)
+    {
+        UpdateButton.IsEnabled = false;
+        StatusText.Text = "Checking the PrinterFix GitHub repository for an update...";
+        try
+        {
+            using var client = new HttpClient();
+            client.DefaultRequestHeaders.UserAgent.ParseAdd("PrinterFix-Updater/1.0");
+            var json = await client.GetStringAsync(GitHubReleasesUrl);
+            using var document = System.Text.Json.JsonDocument.Parse(json);
+            var release = document.RootElement.EnumerateArray()
+                .OrderByDescending(item => item.TryGetProperty("created_at", out var date) ? date.GetDateTime() : DateTime.MinValue)
+                .FirstOrDefault(item => item.TryGetProperty("assets", out var assets) &&
+                    assets.EnumerateArray().Any(asset => asset.GetProperty("name").GetString() == "PrinterFix-win-x64.zip"));
+            if (release.ValueKind == System.Text.Json.JsonValueKind.Undefined)
+            {
+                StatusText.Text = "No installable Windows release is published yet. Check back after the repository build finishes.";
+                return;
+            }
+
+            var tag = release.GetProperty("tag_name").GetString() ?? "build-0";
+            var current = System.Reflection.Assembly.GetExecutingAssembly().GetName().Version ?? new Version(0, 0, 0);
+            var releaseVersionText = tag.StartsWith("build-", StringComparison.OrdinalIgnoreCase)
+                ? "0.0." + tag["build-".Length..] : tag.TrimStart('v');
+            if (!Version.TryParse(releaseVersionText, out var available)) available = new Version(0, 0, 0);
+            if (available <= current)
+            {
+                StatusText.Text = $"PrinterFix is up to date (version {current}).";
+                return;
+            }
+
+            var asset = release.GetProperty("assets").EnumerateArray()
+                .First(item => item.GetProperty("name").GetString() == "PrinterFix-win-x64.zip");
+            var downloadUrl = asset.GetProperty("browser_download_url").GetString()
+                ?? throw new InvalidOperationException("The release download URL is missing.");
+            var answer = MessageBox.Show(
+                $"A newer PrinterFix version is available.\nInstalled: {current}\nAvailable: {available}\n\nDownload and install it now? PrinterFix will close and reopen after the update.",
+                "PrinterFix update available", MessageBoxButton.YesNo, MessageBoxImage.Question);
+            if (answer != MessageBoxResult.Yes) { StatusText.Text = "Update postponed."; return; }
+
+            StatusText.Text = "Downloading the update from GitHub...";
+            var zipPath = Path.Combine(Path.GetTempPath(), $"PrinterFix-update-{Guid.NewGuid():N}.zip");
+            await File.WriteAllBytesAsync(zipPath, await client.GetByteArrayAsync(downloadUrl));
+            var targetDir = AppContext.BaseDirectory.TrimEnd(Path.DirectorySeparatorChar);
+            var exePath = Environment.ProcessPath ?? Path.Combine(targetDir, "PrinterFix.exe");
+            var scriptPath = Path.Combine(Path.GetTempPath(), $"PrinterFix-update-{Guid.NewGuid():N}.ps1");
+            static string Ps(string value) => "'" + value.Replace("'", "''") + "'";
+            var script = "$ErrorActionPreference = 'Stop'\n"
+                + $"Wait-Process -Id {Environment.ProcessId} -ErrorAction SilentlyContinue\n"
+                + $"Expand-Archive -LiteralPath {Ps(zipPath)} -DestinationPath {Ps(targetDir)} -Force\n"
+                + $"Start-Process -FilePath {Ps(exePath)}\n"
+                + $"Remove-Item -LiteralPath {Ps(zipPath)} -Force -ErrorAction SilentlyContinue\n"
+                + $"Remove-Item -LiteralPath {Ps(scriptPath)} -Force -ErrorAction SilentlyContinue\n";
+            await File.WriteAllTextAsync(scriptPath, script);
+            Process.Start(new ProcessStartInfo("powershell.exe", $"-NoProfile -ExecutionPolicy Bypass -File \"{scriptPath}\"")
+            {
+                UseShellExecute = true, Verb = "runas", WindowStyle = ProcessWindowStyle.Hidden
+            });
+            Application.Current.Shutdown();
+        }
+        catch (System.ComponentModel.Win32Exception ex) when (ex.NativeErrorCode == 1223)
+        {
+            StatusText.Text = "Update cancelled because Windows elevation was declined.";
+        }
+        catch (Exception ex) { StatusText.Text = $"Update check failed: {ex.Message}"; }
+        finally { if (IsLoaded) UpdateButton.IsEnabled = true; }
     }
 
     private void RefreshButton_Click(object sender, RoutedEventArgs e)
