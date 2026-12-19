@@ -523,5 +523,6 @@ public partial class MainWindow : Window
     private static void StartProcess(string file, string arguments) =>
         Process.Start(new ProcessStartInfo(file, arguments) { UseShellExecute = true });
 
-    private sealed record PrinterItem(string Name, string Status, int Jobs);\n    private sealed record WifiPrinterItem(string Address, string Evidence, string OpenPorts, bool IsPrinterService);
+    private sealed record PrinterItem(string Name, string Status, int Jobs);
+    private sealed record WifiPrinterItem(string Address, string Evidence, string OpenPorts, bool IsPrinterService);
 }
