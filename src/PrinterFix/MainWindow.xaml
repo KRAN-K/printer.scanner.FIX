@@ -79,6 +79,10 @@
                                             <Setter Property="Foreground" Value="#E0F8E7"/>
                                             <Setter Property="FontWeight" Value="SemiBold"/>
                                         </DataTrigger>
+                                        <Trigger Property="IsSelected" Value="True">
+                                            <Setter Property="Background" Value="#B8E8C5"/>
+                                            <Setter Property="Foreground" Value="#102719"/>
+                                        </Trigger>
                                     </Style.Triggers>
                                 </Style>
                             </ListView.ItemContainerStyle>
