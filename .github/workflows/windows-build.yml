@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
@@ -27,7 +27,7 @@ jobs:
       - name: Build
         run: dotnet build src/PrinterFix/PrinterFix.csproj --configuration Release --no-restore
       - name: Publish self-contained Windows x64 app
-        run: dotnet publish src/PrinterFix/PrinterFix.csproj --configuration Release --runtime win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true --output publish
+        run: dotnet publish src/PrinterFix/PrinterFix.csproj --configuration Release --runtime win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true -p:Version=0.0.${{ github.run_number }} --output publish
       - name: Upload build
         uses: actions/upload-artifact@v4
         with:
