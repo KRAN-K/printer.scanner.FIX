@@ -28,9 +28,20 @@ jobs:
         run: dotnet build src/PrinterFix/PrinterFix.csproj --configuration Release --no-restore
       - name: Publish self-contained Windows x64 app
         run: dotnet publish src/PrinterFix/PrinterFix.csproj --configuration Release --runtime win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true -p:Version=0.0.${{ github.run_number }} --output publish
-      - name: Upload build
+      - name: Package update ZIP
+        run: Compress-Archive -Path publish/* -DestinationPath PrinterFix-win-x64.zip -Force
+      - name: Upload build artifact
         uses: actions/upload-artifact@v4
         with:
           name: PrinterFix-win-x64
-          path: publish/
+          path: PrinterFix-win-x64.zip
           if-no-files-found: error
+      - name: Publish repository update
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: build-${{ github.run_number }}
+          name: PrinterFix build ${{ github.run_number }}
+          prerelease: true
+          files: PrinterFix-win-x64.zip
+          generate_release_notes: true
