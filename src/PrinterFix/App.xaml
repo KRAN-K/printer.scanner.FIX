@@ -3,13 +3,18 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              StartupUri="MainWindow.xaml">
     <Application.Resources>
-        <SolidColorBrush x:Key="AccentBrush" Color="#D9272E"/>
+        <!-- PrinterFix brand: charcoal, signal red, clean silver, and green for ready devices. -->
+        <SolidColorBrush x:Key="AccentBrush" Color="#E12B32"/>
         <SolidColorBrush x:Key="PanelBrush" Color="#20242B"/>
-        <SolidColorBrush x:Key="BackgroundBrush" Color="#15181D"/>
-        <SolidColorBrush x:Key="MutedTextBrush" Color="#969DA7"/>
-        <SolidColorBrush x:Key="ControlBackgroundBrush" Color="#343A43"/>
-        <SolidColorBrush x:Key="ControlForegroundBrush" Color="#D5D8DD"/>
-        <SolidColorBrush x:Key="ControlBorderBrush" Color="#505762"/>
+        <SolidColorBrush x:Key="BackgroundBrush" Color="#121519"/>
+        <SolidColorBrush x:Key="MutedTextBrush" Color="#A5ADB8"/>
+        <SolidColorBrush x:Key="ControlBackgroundBrush" Color="#303640"/>
+        <SolidColorBrush x:Key="ControlForegroundBrush" Color="#F1F3F5"/>
+        <SolidColorBrush x:Key="ControlBorderBrush" Color="#4B535F"/>
+        <SolidColorBrush x:Key="HoverBrush" Color="#B91F28"/>
+        <SolidColorBrush x:Key="SelectedBrush" Color="#7D2028"/>
+        <SolidColorBrush x:Key="ReadyBrush" Color="#245B39"/>
+
         <Style TargetType="Button">
             <Setter Property="Background" Value="{StaticResource ControlBackgroundBrush}"/>
             <Setter Property="Foreground" Value="{StaticResource ControlForegroundBrush}"/>
@@ -17,16 +22,77 @@
             <Setter Property="BorderThickness" Value="1"/>
             <Setter Property="Padding" Value="10,5"/>
             <Setter Property="FontSize" Value="13"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="ButtonChrome" Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="6" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"
+                                              RecognizesAccessKey="True"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="ButtonChrome" Property="Background" Value="#B91F28"/>
+                                <Setter TargetName="ButtonChrome" Property="BorderBrush" Value="#F05A60"/>
+                                <Setter Property="Foreground" Value="#FFFFFF"/>
+                            </Trigger>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="ButtonChrome" Property="BorderBrush" Value="#FF777D"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="ButtonChrome" Property="Background" Value="#861820"/>
+                                <Setter Property="Foreground" Value="#FFFFFF"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="ButtonChrome" Property="Opacity" Value="0.45"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
         </Style>
+
         <Style TargetType="TextBox">
             <Setter Property="Background" Value="#30353D"/>
-            <Setter Property="Foreground" Value="#E0E2E6"/>
-            <Setter Property="CaretBrush" Value="#E0E2E6"/>
+            <Setter Property="Foreground" Value="#F1F3F5"/>
+            <Setter Property="CaretBrush" Value="#FFFFFF"/>
             <Setter Property="BorderBrush" Value="#555D68"/>
         </Style>
+
         <Style TargetType="ListView">
-            <Setter Property="Foreground" Value="#C8CDD4"/>
+            <Setter Property="Foreground" Value="#E4E8ED"/>
             <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderBrush" Value="#3A414B"/>
+        </Style>
+        <Style TargetType="ListViewItem">
+            <Setter Property="Foreground" Value="#E4E8ED"/>
+            <Setter Property="Background" Value="#292F37"/>
+            <Setter Property="Padding" Value="5,4"/>
+            <Setter Property="Margin" Value="0,2"/>
+            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Background" Value="#493037"/>
+                    <Setter Property="Foreground" Value="#FFFFFF"/>
+                </Trigger>
+                <Trigger Property="IsSelected" Value="True">
+                    <Setter Property="Background" Value="#8D2029"/>
+                    <Setter Property="Foreground" Value="#FFFFFF"/>
+                </Trigger>
+                <MultiTrigger>
+                    <MultiTrigger.Conditions>
+                        <Condition Property="IsSelected" Value="True"/>
+                        <Condition Property="IsMouseOver" Value="True"/>
+                    </MultiTrigger.Conditions>
+                    <Setter Property="Background" Value="#B92731"/>
+                    <Setter Property="Foreground" Value="#FFFFFF"/>
+                </MultiTrigger>
+            </Style.Triggers>
+        </Style>
+        <Style TargetType="ScrollBar">
+            <Setter Property="Background" Value="#1B1F25"/>
         </Style>
     </Application.Resources>
 </Application>
