@@ -17,7 +17,40 @@ public partial class MainWindow : Window
         Loaded += (_, _) => RefreshDevices();
     }
 
-    private void RefreshButton_Click(object sender, RoutedEventArgs e) => RefreshDevices();
+    private void RefreshButton_Click(object sender, RoutedEventArgs e)
+    {
+        WifiPrintersList.ItemsSource = Array.Empty<WifiPrinterItem>();
+        RefreshDevices();
+        StatusText.Text = "Installed printers and scanners refreshed. Use Search Wi-Fi to look for additional network printers.";
+    }
+
+    private async void WifiSearchButton_Click(object sender, RoutedEventArgs e)
+    {
+        WifiSearchButton.IsEnabled = false;
+        WifiPrintersList.ItemsSource = Array.Empty<WifiPrinterItem>();
+        StatusText.Text = "Searching connected local networks for printer services... This can take a few seconds.";
+        try
+        {
+            var found = await WifiPrinterDiscovery.DiscoverAsync();
+            var items = found.Select(item => new WifiPrinterItem(
+                item.Address, item.Evidence, item.OpenPorts,
+                item.OpenPorts.Split(',', StringSplitOptions.RemoveEmptyEntries)
+                    .Any(port => port.Trim() is "9100" or "631" or "515"))).ToList();
+            WifiPrintersList.ItemsSource = items;
+            var confirmed = items.Count(item => item.IsPrinterService);
+            StatusText.Text = items.Count == 0
+                ? "No printer services were found on the active local network adapters. Check that the PC and printer are on the same network; some printers block discovery probes."
+                : $"Found {confirmed} device(s) with common printer services and {items.Count - confirmed} web-only network device(s). Red rows have a common printer service open; verify the model before adding or installing.";
+        }
+        catch (Exception ex)
+        {
+            StatusText.Text = $"Wi-Fi printer search could not complete: {ex.Message}";
+        }
+        finally
+        {
+            WifiSearchButton.IsEnabled = true;
+        }
+    }
 
     private void RefreshDevices()
     {
@@ -421,5 +454,5 @@ public partial class MainWindow : Window
     private static void StartProcess(string file, string arguments) =>
         Process.Start(new ProcessStartInfo(file, arguments) { UseShellExecute = true });
 
-    private sealed record PrinterItem(string Name, string Status, int Jobs);
+    private sealed record PrinterItem(string Name, string Status, int Jobs);\n    private sealed record WifiPrinterItem(string Address, string Evidence, string OpenPorts, bool IsPrinterService);
 }
