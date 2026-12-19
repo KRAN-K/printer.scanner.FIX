@@ -18,8 +18,8 @@ public static class WifiPrinterDiscovery
         CancellationToken cancellationToken = default)
     {
         var ranges = NetworkInterface.GetAllNetworkInterfaces()
-            .Where(adapter => adapter.NetworkInterfaceType == NetworkInterfaceType.Wireless80211 &&
-                              adapter.OperationalStatus == OperationalStatus.Up)
+            .Where(adapter => adapter.OperationalStatus == OperationalStatus.Up &&
+                              adapter.NetworkInterfaceType is NetworkInterfaceType.Wireless80211 or NetworkInterfaceType.Ethernet)
             .SelectMany(adapter => adapter.GetIPProperties().UnicastAddresses)
             .Where(address => address.Address.AddressFamily == AddressFamily.InterNetwork &&
                               address.IPv4Mask is not null)
