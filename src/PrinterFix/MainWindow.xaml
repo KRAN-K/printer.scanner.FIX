@@ -83,10 +83,22 @@
                                             <Setter Property="Foreground" Value="#E0F8E7"/>
                                             <Setter Property="FontWeight" Value="SemiBold"/>
                                         </DataTrigger>
+                                        <Trigger Property="IsMouseOver" Value="True">
+                                            <Setter Property="Background" Value="#493037"/>
+                                            <Setter Property="Foreground" Value="#FFFFFF"/>
+                                        </Trigger>
                                         <Trigger Property="IsSelected" Value="True">
                                             <Setter Property="Background" Value="#8D2029"/>
                                             <Setter Property="Foreground" Value="#FFFFFF"/>
                                         </Trigger>
+                                        <MultiTrigger>
+                                            <MultiTrigger.Conditions>
+                                                <Condition Property="IsSelected" Value="True"/>
+                                                <Condition Property="IsMouseOver" Value="True"/>
+                                            </MultiTrigger.Conditions>
+                                            <Setter Property="Background" Value="#B92731"/>
+                                            <Setter Property="Foreground" Value="#FFFFFF"/>
+                                        </MultiTrigger>
                                     </Style.Triggers>
                                 </Style>
                             </ListView.ItemContainerStyle>
@@ -106,7 +118,7 @@
                             <TextBlock Text="Windows imaging devices, including supported ScanSnap models." Foreground="#AEB5C0" FontSize="12" Margin="0,4,0,0"/>
                         </StackPanel>
                         <ListView x:Name="ScannersList" Background="Transparent" BorderThickness="0" Foreground="#DDF7E5">
-                            <ListView.ItemContainerStyle><Style TargetType="ListViewItem"><Setter Property="Background" Value="#244B34"/><Setter Property="Foreground" Value="#DDF7E5"/><Setter Property="Margin" Value="0,2"/><Setter Property="Padding" Value="4"/><Style.Triggers><Trigger Property="IsSelected" Value="True"><Setter Property="Background" Value="#B8E8C5"/><Setter Property="Foreground" Value="#102719"/></Trigger></Style.Triggers></Style></ListView.ItemContainerStyle>
+                            <ListView.ItemContainerStyle><Style TargetType="ListViewItem"><Setter Property="Background" Value="#244B34"/><Setter Property="Foreground" Value="#DDF7E5"/><Setter Property="Margin" Value="0,2"/><Setter Property="Padding" Value="4"/><Style.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter Property="Background" Value="#493037"/><Setter Property="Foreground" Value="#FFFFFF"/></Trigger><Trigger Property="IsSelected" Value="True"><Setter Property="Background" Value="#8D2029"/><Setter Property="Foreground" Value="#FFFFFF"/></Trigger><MultiTrigger><MultiTrigger.Conditions><Condition Property="IsSelected" Value="True"/><Condition Property="IsMouseOver" Value="True"/></MultiTrigger.Conditions><Setter Property="Background" Value="#B92731"/><Setter Property="Foreground" Value="#FFFFFF"/></MultiTrigger></Style.Triggers></Style></ListView.ItemContainerStyle>
                             <ListView.View><GridView>
                                 <GridViewColumn Header="Scanner" DisplayMemberBinding="{Binding Name}" Width="220"/>
                                 <GridViewColumn Header="Manufacturer" DisplayMemberBinding="{Binding Manufacturer}" Width="120"/>
